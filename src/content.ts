@@ -90,6 +90,30 @@ export const helpItems: { title: string; body: string }[] = [
   },
 ];
 
+export type Essay = {
+  name: string;
+  href: string;
+  kind: string;
+  blurb: string;
+};
+
+export const essays: Essay[] = [
+  {
+    name: "The Wall Street Stack",
+    href: "https://cliffweng.com/writing/the-wall-street-stack/",
+    kind: "Talk · July 2026",
+    blurb:
+      "A field guide to the software behind buy-side and sell-side markets: pricing and risk, order management, venues, market data, and post-trade. What each layer costs, and where a startup still fits.",
+  },
+  {
+    name: "The Compounding Career",
+    href: "https://cliffweng.com/writing/the-compounding-career/",
+    kind: "Talk · July 2026",
+    blurb:
+      "Stack skills that multiply, change how you are paid, and do the math on enough. A companion talk on careers, mindset, and life goals.",
+  },
+];
+
 export const guides: { name: string; href: string }[] = [
   { name: "LLM agent engineering", href: "https://cliffweng.com/llm-agent-eng-study-guide/" },
   { name: "System design", href: "https://cliffweng.com/system-design-guide/" },

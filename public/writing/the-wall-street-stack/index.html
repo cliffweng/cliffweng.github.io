@@ -1,0 +1,1148 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style>
+<title>The Wall Street Stack</title>
+<meta name="description" content="A field guide to the software running buy-side and sell-side markets, equities and fixed income: what it is good at, what it costs, and where the next founder still fits in.">
+<meta name="author" content="Cliff W.">
+<link rel="canonical" href="https://cliffweng.com/writing/the-wall-street-stack/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="The Wall Street Stack">
+<meta property="og:description" content="A field guide to the software running buy-side and sell-side markets, equities and fixed income: what it is good at, what it costs, and where the next founder still fits in.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://cliffweng.com/writing/the-wall-street-stack/">
+<meta name="twitter:card" content="summary">
+</head><body>
+<style>
+  :root {
+    --paper: #f3efe2;
+    --paper-raised: #e9e1cc;
+    --ink: #211d17;
+    --ink-soft: #6d6151;
+    --brass: #93611f;
+    --brass-strong: #6f4a17;
+    --teal: #235650;
+    --rust: #8a3b2a;
+    --hairline: rgba(33,29,23,0.18);
+    --shadow: rgba(33,29,23,0.10);
+    --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #18140f;
+      --paper-raised: #221c14;
+      --ink: #ece3d0;
+      --ink-soft: #a5967e;
+      --brass: #d9a75a;
+      --brass-strong: #eec488;
+      --teal: #6bab9f;
+      --rust: #d98268;
+      --hairline: rgba(236,227,208,0.16);
+      --shadow: rgba(0,0,0,0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #18140f;
+    --paper-raised: #221c14;
+    --ink: #ece3d0;
+    --ink-soft: #a5967e;
+    --brass: #d9a75a;
+    --brass-strong: #eec488;
+    --teal: #6bab9f;
+    --rust: #d98268;
+    --hairline: rgba(236,227,208,0.16);
+    --shadow: rgba(0,0,0,0.35);
+  }
+  :root[data-theme="light"] {
+    --paper: #f3efe2;
+    --paper-raised: #e9e1cc;
+    --ink: #211d17;
+    --ink-soft: #6d6151;
+    --brass: #93611f;
+    --brass-strong: #6f4a17;
+    --teal: #235650;
+    --rust: #8a3b2a;
+    --hairline: rgba(33,29,23,0.18);
+    --shadow: rgba(33,29,23,0.10);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16.5px;
+    line-height: 1.6;
+  }
+  ::selection { background: var(--brass); color: var(--paper); }
+
+  a { color: var(--brass-strong); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:hover { color: var(--rust); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; color: var(--ink); }
+  .eyebrow {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.72rem;
+    color: var(--brass);
+    margin: 0 0 0.9rem;
+  }
+  .lede { max-width: 62ch; font-size: 1.08rem; color: var(--ink); }
+  .lede.muted, p.muted { color: var(--ink-soft); }
+
+  .layout { display: flex; align-items: flex-start; }
+
+  /* --- rail nav --- */
+  .rail {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 250px;
+    flex: none;
+    padding: 1.6rem 1.1rem 1.6rem 1.6rem;
+    border-right: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 1.3rem;
+    overflow-y: auto;
+  }
+  .rail-brand {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+  .rail-brand strong { display: block; color: var(--ink); font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; }
+  .rail-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .rail-list a {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    padding: 0.36rem 0.4rem;
+    border-radius: 4px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 0.86rem;
+    transition: color 0.15s, background 0.15s;
+  }
+  .rail-list a .n { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-soft); opacity: 0.7; min-width: 1.4em; }
+  .rail-list a:hover { color: var(--ink); background: var(--paper-raised); }
+  .rail-list a.active { color: var(--brass-strong); background: var(--paper-raised); font-weight: 600; }
+  .rail-list a.active .n { color: var(--brass-strong); opacity: 1; }
+
+  .deck { flex: 1; min-width: 0; }
+
+  .slide {
+    padding: 5.2rem clamp(1.5rem, 5vw, 4.5rem) 3.4rem;
+    max-width: 980px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .slide:last-of-type { border-bottom: none; }
+  .slide-inner > * + * { margin-top: 1.3rem; }
+  .slide h2.display { font-size: clamp(1.7rem, 3vw, 2.35rem); }
+  .slide h3 { font-size: 1.05rem; margin-bottom: 0.5rem; }
+
+  /* cover */
+  #sec-00 { padding-top: 4rem; }
+  .cover-title { font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1.03; }
+  .cover-sub { font-size: 1.2rem; max-width: 46ch; color: var(--ink-soft); }
+  .cover-meta { font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink-soft); letter-spacing: 0.03em; }
+
+  .ticker-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    padding: 0.55rem 0;
+    margin-top: 2rem !important;
+  }
+  .ticker {
+    display: flex;
+    width: max-content;
+    gap: 2.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft);
+    animation: tick 38s linear infinite;
+  }
+  .ticker span b { color: var(--teal); }
+  @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .ticker { animation: none; } }
+
+  /* generic layout helpers */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+  @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--paper-raised);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+  }
+  .card h3 { font-family: var(--font-mono); text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.08em; color: var(--teal); }
+  .card.warn h3 { color: var(--rust); }
+  .card ul { margin: 0; padding-left: 1.1rem; }
+  .card li + li { margin-top: 0.4rem; }
+  .card li::marker { color: var(--ink-soft); }
+
+  .stat-row { display: flex; flex-wrap: wrap; gap: 1.6rem; }
+  .stat { min-width: 140px; }
+  .stat .v { font-family: var(--font-display); font-size: 2rem; color: var(--brass-strong); font-variant-numeric: tabular-nums; line-height: 1; }
+  .stat .k { font-size: 0.82rem; color: var(--ink-soft); margin-top: 0.3rem; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--hairline); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  thead th { font-family: var(--font-mono); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.07em; color: var(--ink-soft); background: var(--paper-raised); }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num, th.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td strong { color: var(--ink); }
+
+  .callout {
+    border-left: 3px solid var(--brass);
+    padding: 0.8rem 1.1rem;
+    background: var(--paper-raised);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+  .callout.risk { border-left-color: var(--rust); }
+
+  ol.agenda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  ol.agenda li { display: grid; grid-template-columns: 2.6rem 1fr; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px dashed var(--hairline); align-items: baseline; }
+  ol.agenda li:last-child { border-bottom: none; }
+  ol.agenda .idx { font-family: var(--font-mono); color: var(--brass); font-size: 0.95rem; }
+  ol.agenda .t { font-weight: 600; }
+  ol.agenda .d { color: var(--ink-soft); font-size: 0.88rem; display: block; margin-top: 0.15rem; }
+
+  .refs h3 { font-family: var(--font-mono); text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.08em; color: var(--teal); margin-top: 1.6rem; }
+  .refs ul { padding-left: 1.1rem; margin: 0.5rem 0 0; }
+  .refs li { margin: 0.35rem 0; font-size: 0.94rem; }
+  .refs .src { color: var(--ink-soft); font-size: 0.82rem; }
+
+  footer.note {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    max-width: 62ch;
+  }
+
+  /* mobile: collapse rail */
+  @media (max-width: 860px) {
+    .rail { display: none; }
+    .topbar {
+      display: flex;
+      position: sticky; top: 0; z-index: 5;
+      background: var(--paper);
+      border-bottom: 1px solid var(--hairline);
+      padding: 0.7rem 1.1rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      color: var(--ink-soft);
+      justify-content: space-between;
+    }
+    .topbar strong { color: var(--brass-strong); }
+  }
+  @media (min-width: 861px) { .topbar { display: none; } }
+</style>
+<style>
+  /* cliffweng.com: back-link to the Writing section (scoped cw- class) */
+  .cw-back {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cw-back:hover { color: var(--brass-strong); }
+  .rail .cw-back { align-self: flex-start; padding: 0.1rem 0; }
+  .topbar { gap: 1rem; align-items: baseline; }
+  @media (max-width: 560px) { .topbar > span { display: none; } }
+</style>
+
+<div class="topbar"><a class="cw-back" href="/#/writing">&larr; Writing</a><span>THE WALL STREET STACK</span><strong id="topbar-active">00 · Cover</strong></div>
+
+<div class="layout">
+  <nav class="rail" aria-label="Talk sections">
+    <a class="cw-back" href="/#/writing">&larr; Writing &middot; cliffweng.com</a>
+    <div class="rail-brand"><strong>The Wall Street Stack</strong>a field guide to capital markets tech</div>
+    <ul class="rail-list" id="rail-list">
+      <li><a href="#sec-00"><span class="n">00</span><span>Cover</span></a></li>
+      <li><a href="#sec-01"><span class="n">01</span><span>Agenda</span></a></li>
+      <li><a href="#sec-02"><span class="n">02</span><span>The market map</span></a></li>
+      <li><a href="#sec-03"><span class="n">03</span><span>Sell-side pricing &amp; risk</span></a></li>
+      <li><a href="#sec-04"><span class="n">04</span><span>Deep dive: Numerix</span></a></li>
+      <li><a href="#sec-05"><span class="n">05</span><span>Murex vs. Calypso</span></a></li>
+      <li><a href="#sec-06"><span class="n">06</span><span>Build vs. buy</span></a></li>
+      <li><a href="#sec-07"><span class="n">07</span><span>Buy-side OMS/EMS/PMS</span></a></li>
+      <li><a href="#sec-08"><span class="n">08</span><span>Fixed income venues</span></a></li>
+      <li><a href="#sec-09"><span class="n">09</span><span>Equity execution</span></a></li>
+      <li><a href="#sec-10"><span class="n">10</span><span>Market data &amp; terminals</span></a></li>
+      <li><a href="#sec-11"><span class="n">11</span><span>Risk &amp; regulatory</span></a></li>
+      <li><a href="#sec-12"><span class="n">12</span><span>The regulatory alphabet soup</span></a></li>
+      <li><a href="#sec-13"><span class="n">13</span><span>After the trade is made</span></a></li>
+      <li><a href="#sec-14"><span class="n">14</span><span>Clearing houses, plainly</span></a></li>
+      <li><a href="#sec-15"><span class="n">15</span><span>Straight-through processing</span></a></li>
+      <li><a href="#sec-16"><span class="n">16</span><span>Post-trade plumbing</span></a></li>
+      <li><a href="#sec-17"><span class="n">17</span><span>License fees, compared</span></a></li>
+      <li><a href="#sec-18"><span class="n">18</span><span>Why know this stack</span></a></li>
+      <li><a href="#sec-19"><span class="n">19</span><span>Where startups can win</span></a></li>
+      <li><a href="#sec-20"><span class="n">20</span><span>Firms that matter to quants</span></a></li>
+      <li><a href="#sec-21"><span class="n">21</span><span>Quant roles, mapped</span></a></li>
+      <li><a href="#sec-22"><span class="n">22</span><span>What it pays, by career stage</span></a></li>
+      <li><a href="#sec-23"><span class="n">23</span><span>The engineers behind the quants</span></a></li>
+      <li><a href="#sec-24"><span class="n">24</span><span>Quants at startups</span></a></li>
+      <li><a href="#sec-25"><span class="n">25</span><span>Startup vs. bank/fund</span></a></li>
+      <li><a href="#sec-26"><span class="n">26</span><span>Career paths, mapped</span></a></li>
+      <li><a href="#sec-27"><span class="n">27</span><span>Takeaways</span></a></li>
+      <li><a href="#sec-28"><span class="n">28</span><span>References</span></a></li>
+    </ul>
+  </nav>
+
+  <main class="deck">
+
+    <section class="slide" id="sec-00">
+      <div class="slide-inner">
+        <p class="eyebrow">00 &middot; Cover</p>
+        <h1 class="cover-title">The Wall Street Stack</h1>
+        <p class="cover-sub">A field guide to the software running buy-side and sell-side markets, equities and fixed income &mdash; what it's good at, what it costs, and where the next founder still fits in.</p>
+        <p class="cover-meta">A talk on capital markets technology &middot; July 2026</p>
+        <div class="ticker-wrap" aria-hidden="true">
+          <div class="ticker">
+            <span><b>MUREX</b> MX.3</span><span><b>CALYPSO</b> / ADENZA</span><span><b>NUMERIX</b> CROSSASSET</span><span><b>ALADDIN</b> $25T AUM</span><span><b>CHARLES RIVER</b> STATE STREET ALPHA</span><span><b>SIMCORP</b> DIMENSION</span><span><b>BLOOMBERG</b> TERMINAL</span><span><b>TRADEWEB</b></span><span><b>MARKETAXESS</b></span><span><b>QUANTLIB</b> OPEN SOURCE</span><span><b>JANE STREET</b></span><span><b>CITADEL SECURITIES</b></span>
+            <span aria-hidden="true"><b>MUREX</b> MX.3</span><span><b>CALYPSO</b> / ADENZA</span><span><b>NUMERIX</b> CROSSASSET</span><span><b>ALADDIN</b> $25T AUM</span><span><b>CHARLES RIVER</b> STATE STREET ALPHA</span><span><b>SIMCORP</b> DIMENSION</span><span><b>BLOOMBERG</b> TERMINAL</span><span><b>TRADEWEB</b></span><span><b>MARKETAXESS</b></span><span><b>QUANTLIB</b> OPEN SOURCE</span><span><b>JANE STREET</b></span><span><b>CITADEL SECURITIES</b></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-01">
+      <div class="slide-inner">
+        <p class="eyebrow">01 &middot; Agenda</p>
+        <h2 class="display">What we'll cover</h2>
+        <ol class="agenda">
+          <li><span class="idx">01</span><span><span class="t">The market map</span><span class="d">How buy-side/sell-side and equity/fixed income split the stack into layers.</span></span></li>
+          <li><span class="idx">02</span><span><span class="t">The sell-side engine room</span><span class="d">Murex, Calypso/Adenza, Numerix, FINCAD &mdash; pricing and risk platforms, plus a Numerix deep dive.</span></span></li>
+          <li><span class="idx">03</span><span><span class="t">The buy-side backbone</span><span class="d">Aladdin, Charles River, SimCorp, Enfusion/Clearwater, Eze &mdash; order and portfolio management.</span></span></li>
+          <li><span class="idx">04</span><span><span class="t">Venues, data, and plumbing</span><span class="d">Trading venues, terminals, risk/regulatory analytics, and the settlement layer nobody thinks about until it breaks.</span></span></li>
+          <li><span class="idx">05</span><span><span class="t">What it all costs</span><span class="d">A side-by-side of license fees, honestly caveated.</span></span></li>
+          <li><span class="idx">06</span><span><span class="t">Quants, firms &amp; careers</span><span class="d">Where the incumbents are weak, which firms and roles quants actually work in, and whether to build at a startup or trade at a fund.</span></span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-02">
+      <div class="slide-inner">
+        <p class="eyebrow">02 &middot; Orientation</p>
+        <h2 class="display">The market map</h2>
+        <p class="lede">Two axes organize almost everything that follows. <strong>Sell-side vs. buy-side</strong>: banks/dealers who make markets and warehouse risk, versus asset managers/hedge funds/insurers who allocate capital. <strong>Equity vs. fixed income</strong>: standardized, exchange-cleared shares versus a fragmented universe of bonds and derivatives still partly traded by voice. Layer those over five functional bands and you get the whole stack.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Layer</th><th>Sell-side examples</th><th>Buy-side examples</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Pricing &amp; risk</strong></td><td>Murex, Calypso/Adenza, Numerix, FINCAD, FIS Front Arena/Adaptiv</td><td>MSCI Barra/Axioma, Numerix Oneview, Moody's Analytics</td></tr>
+              <tr><td><strong>Order &amp; portfolio mgmt</strong> (OMS / PMS)</td><td>Sell-side trade capture (often bundled into Murex/Calypso)</td><td>Aladdin, Charles River/State Street Alpha, SimCorp Dimension, Enfusion, Eze</td></tr>
+              <tr><td><strong>Trading venues &amp; execution</strong> (EMS)</td><td>Bloomberg EMSX, FlexTrade, Virtu Triton, internal algos</td><td>Tradeweb, MarketAxess, Trumid (fixed income); same EMS layer for equities</td></tr>
+              <tr><td><strong>Market data</strong></td><td>Bloomberg Terminal, LSEG Workspace, FactSet, S&amp;P Capital IQ</td><td>Same vendors &mdash; buy-side is the other half of every terminal deal</td></tr>
+              <tr><td><strong>Post-trade &amp; plumbing</strong></td><td>DTCC, SWIFT, Broadridge, SmartStream</td><td>Same utilities &mdash; this layer is shared, not segmented</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-03">
+      <div class="slide-inner">
+        <p class="eyebrow">03 &middot; Sell-side</p>
+        <h2 class="display">Pricing &amp; risk platforms</h2>
+        <p class="lede">This is the most expensive, most defensible layer of the stack: the systems that price derivatives, run VaR and XVA, and feed a bank's books and records. Long sales cycles, multi-year implementations, and switching costs measured in years &mdash; which is exactly why the same handful of names have dominated for two decades.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Platform</th><th>Owner</th><th>Best at</th><th>Note</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Murex (MX.3)</strong></td><td>Murex (private)</td><td>Complex derivatives, treasury, market risk, front-to-back</td><td>300+ clients, ~60,000 users, 60 countries</td></tr>
+              <tr><td><strong>Calypso</strong></td><td>Adenza (Nasdaq, since 2023)</td><td>Treasury, collateral/repo, securities finance, cross-asset post-trade</td><td>Merged with AxiomSL to form Adenza in 2021</td></tr>
+              <tr><td><strong>PolyPaths</strong></td><td>Numerix (acquired 2023)</td><td>Fixed income analytics: MBS, ABS, CMO, ARM, munis, structured notes, ALM</td><td>Independent since 1996 (founders Stanley Diller &amp; Rick Huang); now folded into Numerix's fixed-income depth</td></tr>
+              <tr><td><strong>Numerix</strong></td><td>Numerix (private)</td><td>Cross-asset derivatives pricing &amp; XVA analytics library</td><td>Not a full platform &mdash; embeds into one (see next slide)</td></tr>
+              <tr><td><strong>FINCAD</strong></td><td>FINCAD (private)</td><td>Derivatives valuation for mid-tier banks &amp; corporate treasury</td><td>Cheaper, narrower alternative to Numerix</td></tr>
+              <tr><td><strong>FIS Front Arena / Adaptiv</strong></td><td>FIS</td><td>Trading &amp; risk (Front Arena); counterparty risk/XVA (Adaptiv)</td><td>Legacy SunGard lineage, strong in the Nordics</td></tr>
+              <tr><td><strong>Finastra Summit</strong></td><td>Finastra</td><td>Treasury &amp; capital markets, mid-tier banks</td><td>Legacy Misys lineage</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-04">
+      <div class="slide-inner">
+        <p class="eyebrow">04 &middot; Deep dive</p>
+        <h2 class="display">Numerix</h2>
+        <p class="lede">Numerix doesn't sell a trading platform &mdash; it sells the <em>math</em>. <strong>CrossAsset</strong> is a cross-asset derivatives pricing and XVA analytics library (250+ models, covering rates, FX, credit, equity, commodity, inflation, and crypto) delivered as an SDK for Python, C++, Java, C#, or Excel, so it drops into a bank's existing infrastructure &mdash; including inside Murex or Calypso &mdash; instead of replacing it. <strong>Oneview</strong> is the packaged enterprise risk/XVA application built on top of it. Numerix was named a leader in Chartis's 2025 credit risk technology rankings, and counts banks like Swedbank, pbb Deutsche Pfandbriefbank, and OCBC among its disclosed clients.</p>
+        <p class="lede muted">The 2023 acquisition of <strong>PolyPaths</strong> &mdash; from the last slide &mdash; is a good example of how Numerix grows: rather than build MBS/CMO/ABS and asset-liability-management analytics from scratch, it bought a 27-year-old independent specialist and folded that depth straight into CrossAsset.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Strengths</h3>
+            <ul>
+              <li>Deep, well-validated model coverage &mdash; especially exotics, XVA, inflation, and commodity derivatives</li>
+              <li>Embeds via SDK rather than forcing a rip-and-replace of the surrounding platform</li>
+              <li>Vendor-independent: sits inside Murex, Calypso, or a homegrown system alike</li>
+              <li>Model documentation and governance built for regulatory model-risk review (e.g. SR 11-7)</li>
+            </ul>
+          </div>
+          <div class="card warn">
+            <h3>Trade-offs</h3>
+            <ul>
+              <li>Not a full front-to-back workflow &mdash; still need trade capture, STP, and an OMS elsewhere</li>
+              <li>Licensing stacks up by asset class and module; enterprise deployments aren't cheap</li>
+              <li>Integration is real engineering work, not a config toggle</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout">Typical license: not publicly listed; industry commentary and deal patterns put enterprise CrossAsset/Oneview deployments in the high six to low seven figures annually, scaling with asset-class modules and deployment size (desktop vs. enterprise).</div>
+        <p class="lede muted"><strong>Why know it:</strong> Numerix is the pricing engine quietly underneath a lot of XVA desks even when the front end is Murex or Calypso &mdash; it comes up constantly in risk-technology interviews and RFPs, and it's the cleanest example of "sell the model, not the platform" in this market.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-05">
+      <div class="slide-inner">
+        <p class="eyebrow">05 &middot; Head to head</p>
+        <h2 class="display">Murex vs. Calypso (Adenza)</h2>
+        <p class="lede">The two dominant front-to-back capital markets platforms, chosen by <em>very</em> different institutions for very different reasons.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Murex &middot; MX.3</h3>
+            <ul>
+              <li>Favored by tier-1 banks with heavy, complex derivatives books</li>
+              <li>Deepest market-risk and structured-products coverage</li>
+              <li>Reputation for long, expensive, multi-year implementations</li>
+              <li>Private company, French-founded, ~60,000 users across 60 countries</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Calypso &middot; now Adenza</h3>
+            <ul>
+              <li>Strong in treasury, collateral, repo/securities finance, and post-trade</li>
+              <li>Broad footprint across banks, CCPs, and asset managers</li>
+              <li>Merged with AxiomSL (regulatory reporting) in 2021 to form Adenza</li>
+              <li>Adenza acquired by Nasdaq, Nov 2023, for ~$10.65B combined cash + stock</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout">Typical license: enterprise deals reportedly run seven to eight figures annually, and implementation/consulting services routinely add 2&ndash;5x the license cost on top &mdash; the real cost of these platforms is the multi-year rollout, not the sticker price.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-06">
+      <div class="slide-inner">
+        <p class="eyebrow">06 &middot; The other option</p>
+        <h2 class="display">Build vs. buy: QuantLib</h2>
+        <p class="lede"><strong>QuantLib</strong> is a free, open-source C++ pricing and risk library (with Python, Excel, and other bindings) that does much of the same math as Numerix &mdash; and it costs nothing. So why do banks pay six to seven figures a year for a commercial equivalent?</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>What QuantLib gives you</h3>
+            <ul>
+              <li>Academically rigorous, actively maintained, free forever</li>
+              <li>Great for prototyping, teaching, and smaller shops bootstrapping a desk</li>
+              <li>Full source access &mdash; you can audit and extend anything</li>
+            </ul>
+          </div>
+          <div class="card warn">
+            <h3>What it doesn't give you</h3>
+            <ul>
+              <li>No vendor SLA, support line, or contractual accountability</li>
+              <li>No pre-packaged model governance/validation docs regulators expect</li>
+              <li>You own all integration, maintenance, and model-risk sign-off</li>
+            </ul>
+          </div>
+        </div>
+        <p class="lede muted">The commercial premium isn't really for the math &mdash; it's for support, documented model governance, and someone else's name on the audit trail when a regulator asks how a price was produced.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-07">
+      <div class="slide-inner">
+        <p class="eyebrow">07 &middot; Buy-side</p>
+        <h2 class="display">OMS / EMS / PMS: the buy-side backbone</h2>
+        <p class="lede">Where the sell-side buys deep, narrow pricing engines, the buy-side buys broad platforms that manage orders, positions, compliance, and accounting across an entire book. Three acronyms do almost all the work here, and they're worth defining before the vendor names pile up.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>PMS &mdash; Portfolio Management System</h3>
+            <p>Tracks the positions, valuations, and risk of the whole portfolio. It's what tells a portfolio manager "you're overweight tech, underweight duration" &mdash; the system that triggers the decision to trade in the first place.</p>
+          </div>
+          <div class="card">
+            <h3>OMS &mdash; Order Management System</h3>
+            <p>Turns that decision into a formal order &mdash; "buy 50,000 shares of X" &mdash; and checks it against investment guidelines and regulatory limits before it's allowed anywhere near a market. The system of record for the order's whole life, from creation to fill.</p>
+          </div>
+          <div class="card">
+            <h3>EMS &mdash; Execution Management System</h3>
+            <p>What the trader actually clicks: routes the order to brokers or venues, runs execution algorithms, splits it up, and measures how good the fill was. Often bolted straight onto an OMS as a single "OEMS."</p>
+          </div>
+        </div>
+        <div class="callout">The flow, in one line: a decision in the <strong>PMS</strong> becomes an order in the <strong>OMS</strong>, which a trader works to a fill using the <strong>EMS</strong> &mdash; and that fill flows straight back into the PMS as an updated position. Vendors below sell some combination of all three, rarely split cleanly along these lines.</div>
+        <div class="stat-row">
+          <div class="stat"><div class="v">$25T</div><div class="k">assets run on Aladdin (Dec 2025)</div></div>
+          <div class="stat"><div class="v">$59T</div><div class="k">AUM administered via Charles River IMS</div></div>
+          <div class="stat"><div class="v">$4.3B</div><div class="k">Deutsche B&ouml;rse's 2023 buyout of SimCorp</div></div>
+          <div class="stat"><div class="v">$1.5B</div><div class="k">Clearwater's 2025 acquisition of Enfusion</div></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Platform</th><th>Owner</th><th>Sweet spot</th><th>License, roughly</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Aladdin</strong></td><td>BlackRock</td><td>Large asset managers, insurers &mdash; risk + portfolio in one</td><td class="num">~0.5&ndash;1bp of AUM, or $500K&ndash;multi-$M/yr</td></tr>
+              <tr><td><strong>Charles River IMS</strong></td><td>State Street (bought CRD for $2.6B, 2018)</td><td>Multi-asset OMS/EMS for institutional managers</td><td class="num">6&ndash;7 figures/yr</td></tr>
+              <tr><td><strong>SimCorp Dimension</strong></td><td>Deutsche B&ouml;rse</td><td>Front-to-back for large asset managers &amp; insurers</td><td class="num">7&ndash;8 figures/yr</td></tr>
+              <tr><td><strong>Enfusion</strong></td><td>Clearwater Analytics (2025)</td><td>Cloud-native OMS/PMS for hedge funds</td><td class="num">mid-6 figures/yr</td></tr>
+              <tr><td><strong>Eze (SS&amp;C Eze)</strong></td><td>SS&amp;C (bought for $1.45B, 2018)</td><td>OMS/PMS for hedge funds &amp; smaller managers</td><td class="num">mid-6 figures/yr</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="lede muted">The consolidation pattern matters as much as any single product: Clearwater alone absorbed Enfusion, Beacon Platform, and Blackstone's Bistro visualization tool within a few months of 2025, chasing "one cloud platform, front to back."</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-08">
+      <div class="slide-inner">
+        <p class="eyebrow">08 &middot; Fixed income</p>
+        <h2 class="display">Fixed income trading venues</h2>
+        <p class="lede">Bonds never standardized the way shares did &mdash; every issue is its own CUSIP, liquidity is thin outside benchmarks, and a meaningful share of volume still trades by voice or chat. That makes fixed income the most obviously unfinished part of this whole map.</p>
+        <div class="stat-row">
+          <div class="stat"><div class="v">~60%</div><div class="k">of US high-grade bonds now trade electronically</div></div>
+          <div class="stat"><div class="v">~30%</div><div class="k">of US high-yield bonds trade electronically</div></div>
+          <div class="stat"><div class="v">17.0%</div><div class="k">MarketAxess's 2025 combined HG/HY market share</div></div>
+        </div>
+        <div class="grid-3">
+          <div class="card"><h3>Tradeweb</h3><ul><li>Strongest in rates, government bonds, and swaps</li><li>Deep institutional and dealer network</li></ul></div>
+          <div class="card"><h3>MarketAxess</h3><ul><li>18.4% share of US high-grade, 12.5% of high-yield (2025)</li><li>Just 5.9% of munis and 2.4% of US govvies &mdash; real white space</li></ul></div>
+          <div class="card"><h3>Trumid</h3><ul><li>Younger all-to-all corporate bond challenger</li><li>Still chipping at Tradeweb/MarketAxess incumbency</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-09">
+      <div class="slide-inner">
+        <p class="eyebrow">09 &middot; Equities</p>
+        <h2 class="display">Equity execution &amp; the EMS layer</h2>
+        <p class="lede">Equities got the standardized-instrument, centralized-exchange, consolidated-tape treatment decades ago &mdash; which is why electronic trading, algos, and HFT flourished here first, and why the execution layer looks so different from fixed income.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>The plumbing</h3>
+            <ul>
+              <li><strong>FIX protocol</strong> &mdash; the free, open messaging standard almost everything below runs on</li>
+              <li>Direct market access &amp; smart order routing across venues and dark pools</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>The EMS players</h3>
+            <ul>
+              <li><strong>Bloomberg EMSX</strong> &mdash; execution/algo routing hub inside the terminal ecosystem</li>
+              <li><strong>FlexTrade FlexTRADER</strong> &mdash; independent multi-asset EMS, now with S&amp;P Global's Kensho AI layered in</li>
+              <li><strong>Virtu Triton</strong> &mdash; lineage runs Portware &rarr; ITG (2015) &rarr; Virtu (~$1B deal, 2019)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-10">
+      <div class="slide-inner">
+        <p class="eyebrow">10 &middot; Market data</p>
+        <h2 class="display">Terminals: the moat that isn't the data</h2>
+        <p class="lede">Every desk, buy-side or sell-side, pays for a terminal. The received wisdom is right: Bloomberg's real moat is the IB chat network, not the data feed &mdash; which is why decades of "kill the Bloomberg Terminal" startups have mostly failed to dent it.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Terminal</th><th>Owner</th><th>List price</th><th>Note</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Bloomberg Terminal</strong></td><td>Bloomberg L.P.</td><td class="num">$31,980/yr (single seat, 2026); $28,320/yr multi-seat</td><td>+6.5% price rise effective Jan 2025</td></tr>
+              <tr><td><strong>LSEG Workspace</strong> (ex-Eikon)</td><td>London Stock Exchange Group</td><td class="num">~$22,000&ndash;$24,000/yr</td><td>LSEG bought Refinitiv from Blackstone for $27B (2021); Eikon fully retired 2023&ndash;24</td></tr>
+              <tr><td><strong>FactSet</strong></td><td>FactSet Research Systems</td><td class="num">~$12,000 base; $22,000&ndash;$24,000 full stack</td><td>Strongest on fundamentals &amp; company data</td></tr>
+              <tr><td><strong>S&amp;P Capital IQ Pro</strong></td><td>S&amp;P Global</td><td class="num">~$15,000&ndash;$25,000/yr</td><td>Deep ratings &amp; credit data lineage</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-11">
+      <div class="slide-inner">
+        <p class="eyebrow">11 &middot; Downstream</p>
+        <h2 class="display">Risk &amp; regulatory analytics</h2>
+        <p class="lede">A layer that mostly exists because regulators require it &mdash; feeding CROs, boards, and supervisors rather than traders directly.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Portfolio &amp; factor risk</h3>
+            <ul>
+              <li><strong>MSCI Barra / BarraOne</strong> &mdash; the industry-standard factor risk model for equity portfolios</li>
+              <li><strong>Axioma</strong> &mdash; multi-asset factor risk, now under MSCI</li>
+              <li><strong>Moody's Analytics</strong> &mdash; credit risk, RiskCalc, structured credit</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Enterprise &amp; regulatory</h3>
+            <ul>
+              <li><strong>Numerix Oneview</strong> &mdash; enterprise market &amp; credit/XVA risk</li>
+              <li><strong>AxiomSL</strong> (now part of Adenza/Nasdaq) &mdash; Basel, FRTB, CCAR regulatory reporting</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-12">
+      <div class="slide-inner">
+        <p class="eyebrow">12 &middot; Read before you build</p>
+        <h2 class="display">The regulatory alphabet soup</h2>
+        <p class="lede">Every tool on the last slide exists to satisfy a rule somewhere. The rules differ by jurisdiction, by institution type, and by what's actually being regulated &mdash; capital, conduct, or plumbing &mdash; which is exactly why this space never collapses into one simple system.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Regulation</th><th>Jurisdiction</th><th>What it actually requires</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Basel III / FRTB</strong></td><td>Global, via national regulators</td><td>How much capital a bank must hold against its risk-weighted assets, and how it must measure market risk</td></tr>
+              <tr><td><strong>Dodd-Frank</strong> (Title VII)</td><td>United States</td><td>Post-2008 mandate: standardized OTC derivatives must trade on regulated venues and clear through a CCP, with every trade reported to a data repository</td></tr>
+              <tr><td><strong>EMIR</strong></td><td>European Union</td><td>The EU's equivalent of Dodd-Frank &mdash; clearing, reporting, and risk-mitigation obligations for OTC derivatives</td></tr>
+              <tr><td><strong>MiFID II / MiFIR</strong></td><td>European Union</td><td>Market transparency, best-execution proof, and transaction reporting for most trades in scope</td></tr>
+              <tr><td><strong>SR 11-7</strong></td><td>United States (Fed/OCC guidance)</td><td>Banks must independently validate and document every pricing/risk model before relying on it</td></tr>
+              <tr><td><strong>CSDR</strong> (Settlement Discipline Regime)</td><td>European Union</td><td>Cash penalties &mdash; and formerly mandatory buy-ins &mdash; for any trade that fails to settle on time</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">Notice the pattern: US and EU rules cover the same ground &mdash; derivatives clearing, model risk, settlement discipline &mdash; through separate regulators, separate forms, and separate deadlines. A bank or fund trading in both jurisdictions complies with both sets at once, which is a large part of why regulatory reporting software (AxiomSL, Numerix Oneview) is its own multi-billion-dollar market.</div>
+        <p class="lede muted">SR 11-7 in particular is why the model-validation quant role from a couple of slides ago exists, and why a vendor like Numerix sells governance documentation alongside the math, not just the math.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-13">
+      <div class="slide-inner">
+        <p class="eyebrow">13 &middot; The trade's second life</p>
+        <h2 class="display">After the trade is made</h2>
+        <p class="lede">Execution is maybe ten seconds of a trade's life. Everything that determines whether it actually becomes a settled position happens afterward, in a sequence that's the same whether the trade was a share of stock or a credit default swap.</p>
+        <ol class="agenda">
+          <li><span class="idx">1</span><span><span class="t">Execution</span><span class="d">Agreed on a venue or EMS &mdash; the layer covered earlier in this talk.</span></span></li>
+          <li><span class="idx">2</span><span><span class="t">Confirmation &amp; affirmation</span><span class="d">Both sides agree the economics match, via DTCC's CTM/ALERT or bilateral SWIFT messages, before anything is allowed to settle.</span></span></li>
+          <li><span class="idx">3</span><span><span class="t">Allocation</span><span class="d">An asset manager's block trade gets split across the underlying funds and accounts it was really bought for.</span></span></li>
+          <li><span class="idx">4</span><span><span class="t">Clearing</span><span class="d">A central counterparty (CCP) novates the trade &mdash; becoming buyer to every seller and seller to every buyer &mdash; and nets down exposure. Worth its own slide, next.</span></span></li>
+          <li><span class="idx">5</span><span><span class="t">Settlement</span><span class="d">Delivery-versus-payment: security for cash, now within one business day in the US (T+1 since May 28, 2024), with the EU, UK, and Switzerland following on October 11, 2027.</span></span></li>
+          <li><span class="idx">6</span><span><span class="t">Custody &amp; asset servicing</span><span class="d">Securities sit with a custodian; dividends, splits, and proxy votes get processed against them.</span></span></li>
+          <li><span class="idx">7</span><span><span class="t">Reconciliation &amp; reporting</span><span class="d">Positions, cash, and P&amp;L are reconciled across systems, and the trade gets filed with regulators.</span></span></li>
+        </ol>
+        <p class="lede muted">Every one of these steps used to mean a phone call, a fax, or a rekeyed spreadsheet. Step 4 deserves a closer look before we get to the automation problem.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-14">
+      <div class="slide-inner">
+        <p class="eyebrow">14 &middot; The middleman nobody sees</p>
+        <h2 class="display">Clearing houses, plainly</h2>
+        <p class="lede">"Clearing," from the last slide, is worth pausing on &mdash; it's arguably the single biggest reason 2008 didn't happen again the same way twice.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>What it is</h3>
+            <p>A central counterparty (CCP), or clearing house, inserts itself between both sides of a trade right after execution. Instead of Bank A owing Bank B, both now face the CCP instead: it becomes seller to every buyer and buyer to every seller. This substitution is called <strong>novation</strong>.</p>
+          </div>
+          <div class="card">
+            <h3>Why it exists</h3>
+            <p>Before 2008, bilateral derivatives exposure formed a tangled web where no one could be sure who owed what to whom. When Lehman Brothers collapsed, there was no single, well-capitalized entity standing behind its trades. The G20's 2009 Pittsburgh commitment pushed standardized OTC derivatives toward mandatory central clearing &mdash; what Dodd-Frank and EMIR, from the last slide, actually implement.</p>
+          </div>
+        </div>
+        <p class="lede">Each clearing member posts <strong>initial margin</strong> (collateral sized to a worst-case few-day price move) and <strong>variation margin</strong> (daily top-ups as prices move). If a member defaults, the CCP absorbs the loss through a layered "default waterfall" &mdash; the defaulter's own margin first, then its slice of a mutualized default fund, then the CCP's own capital &mdash; so one firm's failure doesn't cascade unmanaged through the whole market.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Clearing house</th><th>Owner</th><th>Known for</th></tr></thead>
+            <tbody>
+              <tr><td><strong>LCH</strong></td><td>London Stock Exchange Group</td><td>The largest clearer of interest-rate swaps globally</td></tr>
+              <tr><td><strong>CME Clearing</strong></td><td>CME Group</td><td>Futures, and a growing share of OTC rates/FX, US-based</td></tr>
+              <tr><td><strong>ICE Clear Credit / ICE Clear Europe</strong></td><td>Intercontinental Exchange</td><td>Credit default swaps; European derivatives &amp; energy</td></tr>
+              <tr><td><strong>DTCC's NSCC &amp; FICC</strong></td><td>DTCC</td><td>US equities (NSCC) and US Treasuries/repo (FICC) &mdash; the same DTCC from the plumbing slide, wearing its clearing hat</td></tr>
+              <tr><td><strong>OCC</strong></td><td>Industry-owned</td><td>All listed US equity options</td></tr>
+              <tr><td><strong>Eurex Clearing</strong></td><td>Deutsche B&ouml;rse</td><td>European rates and repo</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="lede muted">Clearing houses run on pristine, fast trade data &mdash; which is exactly the problem the next slide, on straight-through processing, is built to solve.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-15">
+      <div class="slide-inner">
+        <p class="eyebrow">15 &middot; The automation ideal</p>
+        <h2 class="display">Straight-through processing</h2>
+        <p class="lede"><strong>STP</strong> is less a product than an industry-wide discipline: a trade flowing from execution to settlement with no manual re-keying or intervention along the way. Firms measure it as a rate &mdash; the share of trades that settle without a human touching them &mdash; and it just got a lot more urgent.</p>
+        <div class="callout">T+1 forced the issue. On May 28, 2024, the US cut its standard settlement cycle from T+2 to T+1, halving the window to catch and fix a broken trade. The EU, UK, and Switzerland are set to follow on a coordinated date of October 11, 2027.</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>System</th><th>Owner</th><th>What it automates</th></tr></thead>
+            <tbody>
+              <tr><td><strong>DTCC ITP</strong> (CTM + ALERT)</td><td>DTCC</td><td>Central trade matching plus a global database of standing settlement instructions; the "Match-to-Instruct" workflow chains them so an affirmed confirmation goes out same-day &mdash; users of it report near-100% affirmation by 9pm trade date</td></tr>
+              <tr><td><strong>Traiana</strong></td><td>CME Group (via 2018 NEX acquisition)</td><td>Cross-asset post-trade network: pre-trade credit checks, allocation and give-up processing, mainly FX/OTC/listed derivatives</td></tr>
+              <tr><td><strong>AccessFintech</strong></td><td>Independent (founded by Traiana's former CEO)</td><td>Shared-data exception management network spanning confirmation through reporting</td></tr>
+              <tr><td><strong>Duco</strong></td><td>Independent</td><td>No-code reconciliation-as-a-service across disparate data sources</td></tr>
+              <tr><td><strong>FIX / SWIFT (ISO 15022, 20022)</strong></td><td>Industry cooperatives</td><td>The messaging layer everything above actually runs on</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>The standards underneath all of it</h3>
+        <p class="lede">None of the systems in this talk could talk to each other without first agreeing, in advance, on how to say "this bond" and "this counterparty" the same way every time. That agreement is a standard &mdash; unglamorous, but it's the only reason a Numerix price, a Murex trade, and a DTCC settlement instruction can describe the exact same thing without a translation step in between.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Messaging standards</h3>
+            <ul>
+              <li><strong>FIX</strong> (Financial Information eXchange) &mdash; the open protocol for pre-trade and trade messages: orders, executions, allocations. What lets a buy-side EMS talk to a sell-side broker regardless of which vendor built either side.</li>
+              <li><strong>SWIFT / ISO 15022 &amp; 20022</strong> &mdash; the standard for settlement instructions, payments, and corporate-action notices between custodians, banks, and CSDs. ISO 20022 is the modern, data-richer replacement the industry is mid-migration to.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Identifier standards</h3>
+            <ul>
+              <li><strong>CUSIP / ISIN</strong> &mdash; identify the instrument itself (which bond, which share). A CUSIP or ISIN travels with a trade through every system in this talk without ever needing to be re-explained.</li>
+              <li><strong>LEI</strong> (Legal Entity Identifier) &mdash; a 20-character code identifying the legal entity on each side of a trade, mandated by regulators so every jurisdiction's reporting regime can tell who actually traded what.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="lede muted">The cost of getting this wrong is concrete, not abstract: since February 2022, the EU's CSDR settlement discipline regime has charged cash penalties on every trade that fails to settle on time. Several of the vendors above &mdash; Duco and AccessFintech especially &mdash; are venture-backed challengers layering modern, cloud-native tooling onto a decades-old matching workflow, a clean example of the "wedge into the plumbing" opportunity from earlier in this talk.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-16">
+      <div class="slide-inner">
+        <p class="eyebrow">16 &middot; The unglamorous layer</p>
+        <h2 class="display">Post-trade, clearing &amp; messaging</h2>
+        <p class="lede">Nobody builds a pitch deck around this layer &mdash; until it goes down.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>The utilities</h3>
+            <ul>
+              <li><strong>DTCC</strong> &mdash; industry-owned utility clearing and settling nearly all US securities (NSCC, FICC, DTC)</li>
+              <li><strong>SWIFT</strong> &mdash; member-owned cooperative messaging network for payment/settlement instructions</li>
+              <li><strong>Broadridge</strong> &mdash; post-trade processing, proxy, wealth &amp; asset management tech</li>
+              <li><strong>SmartStream</strong> &mdash; reconciliation and reference data</li>
+            </ul>
+          </div>
+          <div class="card warn">
+            <h3>The cautionary tale: ION Group</h3>
+            <ul>
+              <li>ION built its trading/clearing footprint largely by acquiring independent vendors</li>
+              <li>Feb 2023: a LockBit ransomware attack hit ION Cleared Derivatives</li>
+              <li>At least 42 clients affected; several banks had to process derivatives trades manually across US and European markets</li>
+            </ul>
+          </div>
+        </div>
+        <p class="lede muted">The concentration that makes these utilities efficient is the same concentration that makes an outage&mdash;or an attack&mdash;a systemic event.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-17">
+      <div class="slide-inner">
+        <p class="eyebrow">17 &middot; The bill</p>
+        <h2 class="display">License fees, compared</h2>
+        <div class="callout">List prices for enterprise capital-markets software are almost never published. The ranges below triangulate public deal disclosures, regulatory filings, and industry/analyst reporting &mdash; treat them as order-of-magnitude, not quotes. Bloomberg/LSEG/FactSet figures are publicly advertised subscription prices and are the most reliable numbers on this slide.</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>System</th><th>Category</th><th>Typical annual cost</th></tr></thead>
+            <tbody>
+              <tr><td>Bloomberg Terminal</td><td>Market data</td><td class="num">$28,000&ndash;$32,000 / seat</td></tr>
+              <tr><td>LSEG Workspace</td><td>Market data</td><td class="num">$22,000&ndash;$24,000 / seat</td></tr>
+              <tr><td>FactSet</td><td>Market data</td><td class="num">$12,000&ndash;$24,000 / seat</td></tr>
+              <tr><td>S&amp;P Capital IQ Pro</td><td>Market data</td><td class="num">$15,000&ndash;$25,000 / seat</td></tr>
+              <tr><td>Numerix CrossAsset / Oneview</td><td>Pricing &amp; risk</td><td class="num">high 6 &ndash; low 7 figures (est.)</td></tr>
+              <tr><td>Murex MX.3</td><td>Pricing &amp; risk</td><td class="num">7&ndash;8 figures + 2&ndash;5x in implementation (est.)</td></tr>
+              <tr><td>Calypso / Adenza</td><td>Pricing &amp; risk</td><td class="num">7&ndash;8 figures (est.)</td></tr>
+              <tr><td>Aladdin</td><td>Buy-side platform</td><td class="num">$500K&ndash;multi-$M, or ~0.5&ndash;1bp of AUM</td></tr>
+              <tr><td>Charles River IMS</td><td>Buy-side platform</td><td class="num">6&ndash;7 figures (est.)</td></tr>
+              <tr><td>SimCorp Dimension</td><td>Buy-side platform</td><td class="num">7&ndash;8 figures (est.)</td></tr>
+              <tr><td>Enfusion / Eze</td><td>Buy-side platform (mid-market)</td><td class="num">mid-6 figures (est.)</td></tr>
+              <tr><td>QuantLib</td><td>Pricing library</td><td class="num">$0 (open source, self-supported)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-18">
+      <div class="slide-inner">
+        <p class="eyebrow">18 &middot; So what</p>
+        <h2 class="display">Why know this stack at all</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>If you build for finance</h3>
+            <ul>
+              <li>These systems define your integration surface &mdash; you will plug into Murex, Aladdin, or FIX, not around them</li>
+              <li>The license table above <em>is</em> your buyer's budget line &mdash; know what you're competing against for wallet share</li>
+              <li>Procurement cycles run 12&ndash;24 months; switching costs are enormous &mdash; "disruption" here usually means a wedge, not a replacement</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>If you work in finance</h3>
+            <ul>
+              <li>These names come up by default in risk, quant, and technology interviews &mdash; fluency signals you've done the homework</li>
+              <li>Pricing/risk and portfolio platforms carry 10&ndash;100x the cost of a market-data seat &mdash; that's where the real budget, and the real leverage, sits</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-19">
+      <div class="slide-inner">
+        <p class="eyebrow">19 &middot; The opportunity</p>
+        <h2 class="display">Where startups can still win</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>AI overlays, not rebuilds</h3>
+            <ul>
+              <li><strong>Kensho</strong> (S&amp;P Global) &mdash; AI data retrieval layered onto existing workflows, plugged directly into FlexTrade's EMS rather than replacing it</li>
+              <li>Alt-data / LLM research copilots (Tegus, SymphonyAI-style tools) mining filings, calls, and sentiment</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Quant &amp; engineering productivity</h3>
+            <ul>
+              <li><strong>Beacon Platform</strong> &mdash; cloud workbench for building pricing/risk apps faster than customizing Murex/Calypso; acquired by Clearwater for ~$560M (Apr 2025)</li>
+              <li><strong>Imandra</strong> &mdash; formal verification for quant models and trading protocols (FIX, SWIFT)</li>
+              <li><strong>Antithesis</strong> &mdash; deterministic-simulation testing for trading systems; Jane Street is both a customer and a Series A lead investor</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Electronification still incomplete</h3>
+            <ul>
+              <li>Fixed income: only ~60%/30% of HG/HY trades electronically; munis (5.9%) and govvies (2.4%) barely started</li>
+              <li>Trumid and peers still chipping at Tradeweb/MarketAxess share</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Consolidated ops &amp; RegTech</h3>
+            <ul>
+              <li>Cloud-native "one platform, front to back" for the buy-side &mdash; validated by Clearwater's Enfusion/Beacon/Bistro roll-up, not just green-field startups</li>
+              <li>Regulatory reporting beyond the Adenza/Nasdaq consolidation is still fragmented</li>
+            </ul>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><div class="v">$28.6B</div><div class="k">fintech VC raised H1 2026, +22.7% YoY</div></div>
+          <div class="stat"><div class="v">+35%</div><div class="k">growth in private fintech VC in 2025, first gain in 4 years</div></div>
+        </div>
+        <div class="callout risk">Caution: incumbents buy the winners. Beacon, Enfusion, Bistro, AxiomSL, Calypso, SimCorp, Eze, and ITG/Portware all ended up inside a bigger platform. Acquisition, not IPO, is the default exit in this space &mdash; plan the wedge and the exit together.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-20">
+      <div class="slide-inner">
+        <p class="eyebrow">20 &middot; The employers</p>
+        <h2 class="display">Firms that matter to quants</h2>
+        <p class="lede">Everything so far has been about vendors and tools. This is about who actually hires the people who run them &mdash; and it splits into a few recognizable archetypes.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Market makers &amp; prop shops</h3>
+            <ul>
+              <li>Jane Street, Citadel Securities, Jump Trading, Hudson River Trading</li>
+              <li>Optiver, IMC Trading, DRW, Susquehanna (SIG), XTX Markets, Akuna Capital</li>
+            </ul>
+            <p class="muted">Liquidity provision and market microstructure. Many build their own pricing/risk stack from scratch rather than buy Murex &mdash; the engineering bar rivals big tech, and so does the comp.</p>
+          </div>
+          <div class="card">
+            <h3>Multi-strategy &quot;pod shops&quot;</h3>
+            <ul>
+              <li>Citadel, Millennium, Point72, Balyasny, ExodusPoint, Verition</li>
+            </ul>
+            <p class="muted">Dozens of independent quant and discretionary pods under one risk umbrella. Comp tracks individual pod PnL tightly; tenures tend to run shorter than at single-strategy funds.</p>
+          </div>
+          <div class="card">
+            <h3>Research-driven quant funds</h3>
+            <ul>
+              <li>Renaissance Technologies, Two Sigma, D.E. Shaw, AQR, Man AHL, PDT Partners</li>
+            </ul>
+            <p class="muted">Longer research cycles, closer to a research-lab culture. Historically the strongest pull for PhDs running purely systematic strategies.</p>
+          </div>
+        </div>
+        <div class="callout">Don't forget the sell-side: bulge-bracket banks (Goldman Sachs, Morgan Stanley, JPMorgan, and peers) still run large internal quant/strat divisions &mdash; the desk and model-validation quants who build and maintain the Murex- and Numerix-adjacent infrastructure from earlier in this talk.</div>
+        <p class="lede muted">Why this list belongs here: these firms are also the ultimate buyers of everything on the earlier slides. A Numerix or Beacon Platform sales conversation is, more often than not, a conversation with someone from this list.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-21">
+      <div class="slide-inner">
+        <p class="eyebrow">21 &middot; The job map</p>
+        <h2 class="display">Quant roles, mapped</h2>
+        <p class="lede">The same job title means different things sell-side vs. buy-side, and at smaller shops the boundaries blur further. Roughly, though:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Role</th><th>Where it sits</th><th>What you actually do</th><th>Tools you'll touch</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Quant researcher</strong></td><td>Buy-side</td><td>Designs and backtests alpha signals and strategies</td><td>Internal research stacks, alt-data feeds</td></tr>
+              <tr><td><strong>Quant trader</strong></td><td>Buy-side, market makers</td><td>Owns live risk on a book; blends research with real-time calls</td><td>Proprietary execution &amp; risk systems</td></tr>
+              <tr><td><strong>Quant developer</strong></td><td>Both sides</td><td>Builds the pricing, backtesting, and execution infra everyone else runs on</td><td>Murex/Calypso internals, Numerix SDKs, in-house platforms</td></tr>
+              <tr><td><strong>Desk / structuring quant</strong></td><td>Sell-side</td><td>Builds and maintains pricing models for exotics; supports traders &amp; sales</td><td>Numerix CrossAsset, Murex, in-house libraries</td></tr>
+              <tr><td><strong>Model validation quant</strong></td><td>Sell-side, second line</td><td>Independently reviews pricing/risk models for regulators (SR 11-7)</td><td>Same models as desk quants &mdash; deliberately adversarial</td></tr>
+              <tr><td><strong>Risk quant</strong> (market/XVA/counterparty)</td><td>Both sides</td><td>Builds enterprise risk metrics feeding CROs and regulators</td><td>Numerix Oneview, MSCI Barra/Axioma, AxiomSL</td></tr>
+              <tr><td><strong>Execution / algo quant</strong></td><td>Both sides</td><td>Designs and tunes trading algorithms and smart order routing</td><td>FIX, EMS platforms (FlexTrade, Triton, EMSX)</td></tr>
+              <tr><td><strong>Quant / ML data scientist</strong></td><td>Increasingly both</td><td>Alt-data, NLP on filings and calls, signal extraction</td><td>Python/ML stacks, vendor NLP tools (Kensho-style)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-22">
+      <div class="slide-inner">
+        <p class="eyebrow">22 &middot; What it pays</p>
+        <h2 class="display">Quant compensation, by career stage</h2>
+        <p class="lede">US, total-compensation figures (base plus bonus, where a bonus is normal for the role) triangulated from public salary aggregators, comp surveys, and industry reporting &mdash; treat as order-of-magnitude ranges, not offer letters. Geography, firm prestige, and a single good or bad year all move these numbers more than the table can show.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Role</th><th>Entry (0&ndash;2 yrs)</th><th>Mid (3&ndash;7 yrs)</th><th>Senior (8+ yrs)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Quant researcher</strong></td><td class="num">$200K&ndash;$300K</td><td class="num">$300K&ndash;$600K</td><td class="num">$600K&ndash;$1.5M+</td></tr>
+              <tr><td><strong>Quant trader</strong></td><td class="num">$250K&ndash;$650K</td><td class="num">$400K&ndash;$800K</td><td class="num">$600K&ndash;$1.5M+</td></tr>
+              <tr><td><strong>Quant developer</strong></td><td class="num">$150K&ndash;$250K</td><td class="num">$250K&ndash;$450K</td><td class="num">$400K&ndash;$900K+</td></tr>
+              <tr><td><strong>Desk / structuring quant</strong></td><td class="num">$150K&ndash;$250K</td><td class="num">$250K&ndash;$450K</td><td class="num">$400K&ndash;$700K+</td></tr>
+              <tr><td><strong>Model validation quant</strong></td><td class="num">$85K&ndash;$130K</td><td class="num">$130K&ndash;$200K</td><td class="num">$200K&ndash;$350K</td></tr>
+              <tr><td><strong>Risk quant</strong> (market/XVA)</td><td class="num">$110K&ndash;$160K</td><td class="num">$160K&ndash;$280K</td><td class="num">$280K&ndash;$500K</td></tr>
+              <tr><td><strong>Execution / algo quant</strong></td><td class="num">$130K&ndash;$220K</td><td class="num">$220K&ndash;$400K</td><td class="num">$400K&ndash;$700K+</td></tr>
+              <tr><td><strong>Quant / ML data scientist</strong></td><td class="num">$120K&ndash;$185K</td><td class="num">$185K&ndash;$350K</td><td class="num">$350K&ndash;$600K+</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">The 40&ndash;60% gap: at the same seniority, alpha-generating roles (researcher, trader, execution/algo at a top prop shop) consistently out-earn control-function roles (model validation, risk, most quant dev at a bank) by 40&ndash;60%. The gap isn't about difficulty &mdash; it's about proximity to PnL, the same logic that separates Aladdin's license fee from a Bloomberg seat back in section 17.</div>
+        <p class="lede muted">Senior-level ranges widen the most because bonus becomes the majority of pay: a principal researcher or trader can clear $600K in a flat year and well over $1M in a strong one, on the same base salary either way.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-23">
+      <div class="slide-inner">
+        <p class="eyebrow">23 &middot; The other half of the floor</p>
+        <h2 class="display">The engineers behind the quants</h2>
+        <p class="lede">Every role on the last slide runs on top of infrastructure someone else built and keeps running &mdash; and at most firms, especially market makers, that engineering org is bigger than the quant research team, even though it rarely gets top billing in a talk like this.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Sell-side: IT as service function</h3>
+            <ul>
+              <li>Bank technology has historically sat apart from the desk, run as a cost center</li>
+              <li>When internal engineering is slow, desks route around it &mdash; which is a big part of why banks buy Murex and Numerix instead of building in-house</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Buy-side: tech as the edge</h3>
+            <ul>
+              <li>At prop shops and market makers, engineering sits on equal footing with trading &mdash; latency <em>is</em> the strategy</li>
+              <li>Elite low-latency engineers can out-earn quant researchers despite carrying no formal quant training</li>
+            </ul>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Role</th><th>What they own</th><th>Why it matters</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Core / platform engineer</strong></td><td>Internal trading platform, APIs, order-management infra</td><td>The plumbing every quant and trader depends on</td></tr>
+              <tr><td><strong>Low-latency / systems engineer</strong></td><td>Kernel-bypass networking, FPGAs, custom NICs</td><td>Microseconds are the edge at Jump, HRT, Optiver, XTX</td></tr>
+              <tr><td><strong>Site reliability engineer (SRE)</strong></td><td>Uptime of trading systems &amp; market data feeds</td><td>On-call keyed to market open/close, not sprint cycles</td></tr>
+              <tr><td><strong>Data engineer</strong></td><td>Pipelines for market, reference, and alternative data at scale</td><td>Feeds every quant researcher and pricing model upstream</td></tr>
+              <tr><td><strong>DevOps / release engineer</strong></td><td>CI/CD for systems where a bad mid-session deploy is catastrophic</td><td>Deployment windows are gated by the trading calendar</td></tr>
+              <tr><td><strong>Network / colocation engineer</strong></td><td>Exchange colo racks, cross-connects, hardware timestamping</td><td>Physical-layer work that still decides who's first in the queue</td></tr>
+              <tr><td><strong>Security engineer</strong></td><td>Access control, IP protection around pricing models, infra hardening</td><td>Sharpened by incidents like the 2023 ION ransomware attack</td></tr>
+              <tr><td><strong>Compliance / surveillance engineer</strong></td><td>Trade surveillance &amp; market-abuse detection tooling</td><td>Sits at the intersection of engineering and regulation</td></tr>
+              <tr><td><strong>Internal tools / DevEx engineer</strong></td><td>The IDEs, notebooks, and research platforms quants use daily</td><td>Effectively building an in-house Beacon Platform</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-24">
+      <div class="slide-inner">
+        <p class="eyebrow">24 &middot; Beyond the desk</p>
+        <h2 class="display">What quants do at startups</h2>
+        <p class="lede">Quant training travels further than the trading floor. The roles below are how that background gets used outside a traditional desk seat &mdash; several of them at companies already named in this talk.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Startup role</th><th>What it looks like</th><th>Seen at</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Founding / technical co-founder</strong></td><td>Building the product itself, out of the pain you lived on a desk</td><td>Beacon Platform, founded by ex-bank quants</td></tr>
+              <tr><td><strong>Forward-deployed / solutions quant engineer</strong></td><td>Translating vendor tooling into one specific bank or fund's workflow &mdash; a quant who sells to quants</td><td>Imandra, Antithesis, Beacon-style vendors</td></tr>
+              <tr><td><strong>Quant researcher, smaller/AI-native shop</strong></td><td>Same research mandate, smaller team, faster ownership, equity-linked upside</td><td>Newer systematic funds &amp; trading startups</td></tr>
+              <tr><td><strong>Model risk / formal verification specialist</strong></td><td>Applying modeling rigor to verifying trading systems instead of pricing them</td><td>Imandra</td></tr>
+              <tr><td><strong>Alternative data &amp; signals engineer</strong></td><td>Building and curating datasets and signal pipelines sold to funds as a product</td><td>Data-as-a-product startups</td></tr>
+              <tr><td><strong>Platform / infra engineer</strong></td><td>Building the cloud-native pricing, backtesting, or risk platform itself</td><td>Beacon, Antithesis</td></tr>
+              <tr><td><strong>Independent / fractional quant consultant</strong></td><td>Advising smaller funds or fintechs part-time between full-time roles</td><td>Common landing spot for experienced desk quants</td></tr>
+              <tr><td><strong>Quant-turned-product manager</strong></td><td>Translating trading-floor pain into a startup's roadmap</td><td>Kensho-style AI/data products</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Where the founders came from</h3>
+        <p class="lede">None of these were 22-year-old dropout founders. Each spent years solving the same problem for a big institution before deciding to solve it once, properly, and sell it to everyone.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Beacon Platform &mdash; Mark Higgins &amp; Kirat Singh</h3>
+            <p>Higgins spent eight years at Goldman Sachs on the FX and rates market-making desks, then eight more at JPMorgan co-heading quant research and leading its Athena trading platform. Singh built Goldman's SecDB &mdash; the bank's core proprietary trading engine &mdash; before joining Higgins at JPMorgan to build Athena and Quartz.</p>
+            <p class="muted">Having built the same kind of cloud quant platform twice, for two different banks, they founded Beacon in 2014 on a simple observation: every bank was quietly reinventing this infrastructure at enormous cost, and no one was selling it as a product.</p>
+          </div>
+          <div class="card">
+            <h3>Imandra &mdash; Denis Ignatovich &amp; Grant Passmore</h3>
+            <p>Ignatovich ran Deutsche Bank's central risk trading desk, with degrees in computer science and finance from UT Austin and an MSc from LSE. Passmore is a formal-verification researcher (PhD, Edinburgh) who contributed to SMT solving (Z3) and safety-critical verification work at Microsoft Research, SRI, and Carnegie Mellon.</p>
+            <p class="muted">A trading quant who'd watched algorithms misbehave at scale met a researcher who spent his career mathematically proving software correct &mdash; and founded Imandra in 2014 on the realization that nobody was applying that rigor to trading systems, which fail in ways just as safety-critical as flight software.</p>
+          </div>
+          <div class="card">
+            <h3>Kensho &mdash; Daniel Nadler</h3>
+            <p>A Harvard economics PhD studying low-probability, high-impact events, Nadler also spent time as a visiting scholar at the Boston Federal Reserve, where he watched analysts manually dig through data every time a market-moving event hit &mdash; a Fed announcement, a natural disaster &mdash; to answer "what usually happens next."</p>
+            <p class="muted">He founded Kensho in 2013 out of a venture firm's kitchenette, while still finishing his PhD, to let anyone ask that same question in plain language without writing a line of code.</p>
+          </div>
+          <div class="card">
+            <h3>Antithesis &mdash; Will Wilson &amp; Dave Scherer</h3>
+            <p>Wilson and Scherer built FoundationDB, a distributed database, and before writing the database itself they built a deterministic simulation framework to find and perfectly reproduce its subtlest bugs. FoundationDB shipped with a single user-reported bug before Apple acquired it in 2015.</p>
+            <p class="muted">Once Apple scattered the team into other big tech companies, they were stunned to find nothing like their old testing framework existed anywhere else &mdash; even at the most sophisticated firms. They founded Antithesis in 2018 to sell that superpower on its own.</p>
+          </div>
+        </div>
+        <div class="callout">The pattern: in every case, the company is the founders solving a problem a second time &mdash; better, and for everyone &mdash; after years of solving it privately, once, for a single employer. The startup idea was already sitting inside the job; the founders were the ones who noticed.</div>
+        <div class="callout">The through-line: whatever the title, quant training is a credibility credential in this world &mdash; it's what gets a founder or engineer taken seriously by the buyer on the other side of the table.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-25">
+      <div class="slide-inner">
+        <p class="eyebrow">25 &middot; The career question</p>
+        <h2 class="display">Startup vs. bank or hedge fund</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Dimension</th><th>Hedge fund / bank quant seat</th><th>Fintech / trading-tech startup</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Comp structure</strong></td><td>Cash-heavy: entry base ~$125K&ndash;$150K + 50&ndash;100% bonus; guaranteed year-one minimum common</td><td>Equity-heavy: often 1/3&ndash;1/2 of package in RSUs/options; lower cash floor</td></tr>
+              <tr><td><strong>Ceiling</strong></td><td>Senior quants/PMs $500K&ndash;$1M+, tied directly to PnL</td><td>Uncapped on paper via equity upside; realistically rare and slow</td></tr>
+              <tr><td><strong>Downside risk</strong></td><td>Lower &mdash; cash comp mostly guaranteed even in a bad year</td><td>Higher &mdash; equity can go to zero if the company fails or gets acquihired</td></tr>
+              <tr><td><strong>Skill development</strong></td><td>Deep in markets/statistics; narrow in tooling &mdash; you use the stack</td><td>Broad across infra, product, and sales-engineering &mdash; you build the stack</td></tr>
+              <tr><td><strong>Career optionality</strong></td><td>Hard to pivot into IB/PE/equity research after 5+ years in a quant seat</td><td>More portable across tech and back into finance</td></tr>
+              <tr><td><strong>Pace &amp; hours</strong></td><td>Long hours in high-pressure, tightly measured pods</td><td>Variable &mdash; often long hours too, but tied to product cycles, not daily PnL</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="lede muted">A third path worth naming: joining an established platform vendor (Bloomberg, BlackRock, S&amp;P, Numerix). Steadier comp and a normal corporate ladder, but you're a layer removed from the PnL that makes finance interesting in the first place.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-26">
+      <div class="slide-inner">
+        <p class="eyebrow">26 &middot; For the students in the room</p>
+        <h2 class="display">Career paths, mapped</h2>
+        <p class="lede">Pulling the last several slides together: here's how a CS-, Math-, or Finance-heavy background at a top school actually turns into a specific first job &mdash; and the routes it opens up over the following decade. This map covers the quant/tech-adjacent tracks this talk has been about; the traditional IB &rarr; PE or management-consulting tracks exist too, but run parallel to everything below.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Strongest in</th><th>Years 0&ndash;2</th><th>Years 3&ndash;7</th><th>Years 8+</th></tr></thead>
+            <tbody>
+              <tr><td><strong>CS</strong> (systems, distributed computing)</td><td>Core/platform or low-latency engineer at a market maker, or SWE at Big Tech</td><td>Staff/lead engineer on trading infra, or a lateral move into quant dev bridging research and production</td><td>Infra lead at a pod shop, or found an infra/tooling startup &mdash; the Beacon/Antithesis pattern</td></tr>
+              <tr><td><strong>Math / Stats</strong> (esp. PhD, strong theory)</td><td>Quant researcher at a systematic fund (Two Sigma, D.E. Shaw, Renaissance) or a research-heavy prop shop</td><td>Senior researcher owning a signal or strategy area; possible move to a multi-strat pod for direct PnL ownership</td><td>Portfolio manager running your own book, or spin out to launch a fund</td></tr>
+              <tr><td><strong>Finance</strong> (markets, instruments, macro)</td><td>Desk/structuring quant or sales &amp; trading analyst at a bulge-bracket bank; or a credit/rates analyst role</td><td>Move to the buy-side (fund analyst, credit PM), or into model validation/risk</td><td>Senior PM or analyst at a fund, or risk/regulatory leadership &mdash; least likely of the four to found a tech startup directly, but often funds or advises one</td></tr>
+              <tr><td><strong>CS + Math combined</strong></td><td>Quant trader or quant researcher at a top prop shop (Jane Street, Citadel Securities, HRT) &mdash; the most selective hiring pool on this whole map</td><td>Senior trader/researcher, with real optionality to move into quant dev, risk, or a pod shop</td><td>The widest branching of any row: PM at a pod shop, partner at a quant fund, or founder</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">There's no direct college-to-founder path on this map. Every founder named in this talk &mdash; Higgins and Singh at Beacon, Ignatovich and Passmore at Imandra, Nadler at Kensho, Wilson and Scherer at Antithesis &mdash; spent five to ten years inside one of these lanes first. Credibility gets earned inside the industry before it gets spent starting a company in it.</div>
+        <div class="callout">Lanes aren't fences. The single most common move on this entire map isn't fund-to-fund &mdash; it's quant researcher or trader &rarr; the engineering-heavy roles from a couple of slides ago &rarr; vendor or startup. Strength in more than one column compounds; it doesn't just add options, it changes which row you start in.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-27">
+      <div class="slide-inner">
+        <p class="eyebrow">27 &middot; Recap</p>
+        <h2 class="display">Takeaways</h2>
+        <ol class="agenda">
+          <li><span class="idx">1</span><span><span class="t">The stack is layered.</span><span class="d">Pricing/risk, portfolio/order management, trading venues, market data, post-trade &mdash; know which layer any tool (or startup) actually touches.</span></span></li>
+          <li><span class="idx">2</span><span><span class="t">Sell-side buys deep and narrow; buy-side buys broad.</span><span class="d">Murex/Calypso/Numerix vs. Aladdin/Charles River/SimCorp &mdash; different budgets, different sales cycles.</span></span></li>
+          <li><span class="idx">3</span><span><span class="t">Fixed income is still the unfinished half.</span><span class="d">Equities got there first; bonds are the real remaining electronification runway.</span></span></li>
+          <li><span class="idx">4</span><span><span class="t">The exit is usually an acquisition.</span><span class="d">Nearly every notable challenger of the last decade got bought by an incumbent &mdash; plan for it.</span></span></li>
+          <li><span class="idx">5</span><span><span class="t">Fluency here is table stakes.</span><span class="d">Whether you're building for capital markets or working inside them, you're speaking this vocabulary either way.</span></span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-28">
+      <div class="slide-inner refs">
+        <p class="eyebrow">28 &middot; References</p>
+        <h2 class="display">Links &amp; sources</h2>
+        <p class="lede muted">Vendor sites for primary orientation; press/SEC/analyst coverage for the figures cited throughout.</p>
+
+        <h3>Sell-side pricing &amp; risk</h3>
+        <ul>
+          <li><a href="https://www.numerix.com/crossasset">Numerix &mdash; CrossAsset</a> <span class="src">numerix.com</span></li>
+          <li><a href="https://www.numerix.com/oneview-market-risk">Numerix &mdash; Oneview Market Risk</a></li>
+          <li><a href="https://www.murex.com/en/solutions/business-solutions/enterprise-risk-management">Murex &mdash; Enterprise Risk Management</a> <span class="src">murex.com</span></li>
+          <li><a href="https://www.adenza.com">Adenza</a> (Calypso + AxiomSL) <span class="src">adenza.com</span></li>
+          <li><a href="https://en.wikipedia.org/wiki/Adenza">Adenza &mdash; overview &amp; Nasdaq acquisition</a> <span class="src">Wikipedia</span></li>
+        </ul>
+
+        <h3>Buy-side platforms &amp; deals</h3>
+        <ul>
+          <li><a href="https://www.blackrock.com/aladdin/discover">BlackRock &mdash; Aladdin</a> <span class="src">blackrock.com</span></li>
+          <li><a href="https://www.crd.com/">Charles River Development</a> <span class="src">crd.com</span></li>
+          <li><a href="https://www.crd.com/news/press-releases/2018/charles-river-development-to-be-acquired-by-state-street-corporation/">State Street to acquire Charles River, $2.6B (2018)</a></li>
+          <li><a href="https://www.thetradenews.com/deutsche-borse-set-to-acquire-simcorp-in-all-cash-takeover-for-4-3-billion/">Deutsche B&ouml;rse to acquire SimCorp, $4.3B (2023)</a> <span class="src">The TRADE</span></li>
+          <li><a href="https://cwan.com/press-releases/clearwater-analytics-completes-acquisition-of-beacon-deepening-risk-and-modeling-capabilities/">Clearwater Analytics completes acquisition of Beacon (2025)</a> <span class="src">cwan.com</span></li>
+          <li><a href="https://www.ezesoft.com/about-us/news-events/press-release/ssc-acquire-eze-software-tpg-145-billion">SS&amp;C to acquire Eze Software, $1.45B (2018)</a> <span class="src">ezesoft.com</span></li>
+        </ul>
+
+        <h3>Trading venues &amp; execution</h3>
+        <ul>
+          <li><a href="https://www.tradeweb.com">Tradeweb</a> &middot; <a href="https://www.marketaxess.com">MarketAxess</a> &middot; <a href="https://www.trumid.com">Trumid</a></li>
+          <li><a href="https://www.sec.gov/Archives/edgar/data/0001278021/000119312526191947/ars_2025.pdf">MarketAxess 2025 Annual Report (market share data)</a> <span class="src">SEC</span></li>
+          <li><a href="https://flextrade.com/resources/flextrade-integrates-kensho-actionable-intelligence-into-flextrader-ems/">FlexTrade integrates Kensho into FlexTRADER EMS</a></li>
+          <li><a href="https://ir.virtu.com/news-releases/news-release-details/virtu-financial-inc-completes-acquisition-itg-create-premier">Virtu completes acquisition of ITG (2019)</a> <span class="src">ir.virtu.com</span></li>
+        </ul>
+
+        <h3>Market data &amp; terminals</h3>
+        <ul>
+          <li><a href="https://en.wikipedia.org/wiki/Bloomberg_Terminal">Bloomberg Terminal</a> <span class="src">Wikipedia</span></li>
+          <li><a href="https://www.vendr.com/marketplace/bloomberg">Bloomberg pricing tracker</a> <span class="src">vendr.com</span></li>
+          <li><a href="https://en.wikipedia.org/wiki/Refinitiv">Refinitiv / LSEG</a> <span class="src">Wikipedia</span></li>
+        </ul>
+
+        <h3>Post-trade &amp; risk</h3>
+        <ul>
+          <li><a href="https://www.dtcc.com">DTCC</a> &middot; <a href="https://www.swift.com">SWIFT</a></li>
+          <li><a href="https://en.wikipedia.org/wiki/ION_Group">ION Group</a> <span class="src">Wikipedia</span></li>
+          <li><a href="https://techcrunch.com/2023/02/02/ion-group-lockbit-derivatives-ransomware/">ION Group LockBit ransomware attack (2023)</a> <span class="src">TechCrunch</span></li>
+        </ul>
+
+        <h3>Open source, startups &amp; careers</h3>
+        <ul>
+          <li><a href="https://www.quantlib.org">QuantLib</a> <span class="src">quantlib.org</span></li>
+          <li><a href="https://kensho.com/">Kensho</a> (S&amp;P Global)</li>
+          <li><a href="https://www.imandra.ai/financial-services">Imandra &mdash; Financial Services / Formal Verification</a></li>
+          <li><a href="https://antithesis.com/industries/fintech/">Antithesis &mdash; Fintech</a></li>
+          <li><a href="https://fortune.com/2026/03/23/antithesis-janestreet-ethereum-will-wilson-foundationdb-software/">Antithesis &amp; Jane Street</a> <span class="src">Fortune</span></li>
+          <li><a href="https://www.forbes.com/sites/jeffkauflin/2026/02/19/the-50-hottest-fintech-startups-in-2026/">Forbes Fintech 50, 2026</a></li>
+          <li><a href="https://news.crunchbase.com/fintech/funding-rises-deals-slump-h1-2026/">Fintech funding, H1 2026</a> <span class="src">Crunchbase News</span></li>
+          <li><a href="https://mergersandinquisitions.com/quant-funds/">Quant fund careers, salaries &amp; recruiting</a> <span class="src">Mergers &amp; Inquisitions</span></li>
+        </ul>
+
+        <footer class="note">Prepared July 2026. Vendor pricing figures are triangulated estimates unless explicitly marked as publicly advertised (Bloomberg, LSEG, FactSet, S&amp;P Capital IQ) &mdash; verify against current vendor quotes before citing as fact in print.</footer>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.rail-list a'));
+    var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+    var topbarActive = document.getElementById('topbar-active');
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var idx = sections.indexOf(entry.target);
+        if (idx === -1) return;
+        links.forEach(function (a) { a.classList.remove('active'); });
+        links[idx].classList.add('active');
+        if (topbarActive) topbarActive.textContent = links[idx].querySelector('.n').textContent + ' · ' + links[idx].querySelector('span:last-child').textContent;
+      });
+    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+
+    sections.forEach(function (s) { if (s) io.observe(s); });
+  })();
+</script>
+
+</body></html>

@@ -1,0 +1,581 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style>
+<title>The Compounding Career</title>
+<meta name="description" content="Why stacking skills, changing how you are paid, and doing the math on enough change more about your career than any single resume line.">
+<meta name="author" content="Cliff W.">
+<link rel="canonical" href="https://cliffweng.com/writing/the-compounding-career/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="The Compounding Career">
+<meta property="og:description" content="Why stacking skills, changing how you are paid, and doing the math on enough change more about your career than any single resume line.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://cliffweng.com/writing/the-compounding-career/">
+<meta name="twitter:card" content="summary">
+</head><body>
+<style>
+  :root {
+    --paper: #f3efe2;
+    --paper-raised: #e9e1cc;
+    --ink: #211d17;
+    --ink-soft: #6d6151;
+    --brass: #93611f;
+    --brass-strong: #6f4a17;
+    --teal: #235650;
+    --rust: #8a3b2a;
+    --hairline: rgba(33,29,23,0.18);
+    --shadow: rgba(33,29,23,0.10);
+    --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #18140f;
+      --paper-raised: #221c14;
+      --ink: #ece3d0;
+      --ink-soft: #a5967e;
+      --brass: #d9a75a;
+      --brass-strong: #eec488;
+      --teal: #6bab9f;
+      --rust: #d98268;
+      --hairline: rgba(236,227,208,0.16);
+      --shadow: rgba(0,0,0,0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #18140f;
+    --paper-raised: #221c14;
+    --ink: #ece3d0;
+    --ink-soft: #a5967e;
+    --brass: #d9a75a;
+    --brass-strong: #eec488;
+    --teal: #6bab9f;
+    --rust: #d98268;
+    --hairline: rgba(236,227,208,0.16);
+    --shadow: rgba(0,0,0,0.35);
+  }
+  :root[data-theme="light"] {
+    --paper: #f3efe2;
+    --paper-raised: #e9e1cc;
+    --ink: #211d17;
+    --ink-soft: #6d6151;
+    --brass: #93611f;
+    --brass-strong: #6f4a17;
+    --teal: #235650;
+    --rust: #8a3b2a;
+    --hairline: rgba(33,29,23,0.18);
+    --shadow: rgba(33,29,23,0.10);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16.5px;
+    line-height: 1.6;
+  }
+  ::selection { background: var(--brass); color: var(--paper); }
+
+  a { color: var(--brass-strong); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:hover { color: var(--rust); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; color: var(--ink); }
+  .eyebrow {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.72rem;
+    color: var(--brass);
+    margin: 0 0 0.9rem;
+  }
+  .lede { max-width: 62ch; font-size: 1.08rem; color: var(--ink); }
+  .lede.muted, p.muted { color: var(--ink-soft); }
+
+  .layout { display: flex; align-items: flex-start; }
+
+  /* --- rail nav --- */
+  .rail {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 250px;
+    flex: none;
+    padding: 1.6rem 1.1rem 1.6rem 1.6rem;
+    border-right: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 1.3rem;
+    overflow-y: auto;
+  }
+  .rail-brand {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+  .rail-brand strong { display: block; color: var(--ink); font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; }
+  .rail-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .rail-list a {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    padding: 0.36rem 0.4rem;
+    border-radius: 4px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 0.86rem;
+    transition: color 0.15s, background 0.15s;
+  }
+  .rail-list a .n { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-soft); opacity: 0.7; min-width: 1.4em; }
+  .rail-list a:hover { color: var(--ink); background: var(--paper-raised); }
+  .rail-list a.active { color: var(--brass-strong); background: var(--paper-raised); font-weight: 600; }
+  .rail-list a.active .n { color: var(--brass-strong); opacity: 1; }
+
+  .deck { flex: 1; min-width: 0; }
+
+  .slide {
+    padding: 5.2rem clamp(1.5rem, 5vw, 4.5rem) 3.4rem;
+    max-width: 980px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .slide:last-of-type { border-bottom: none; }
+  .slide-inner > * + * { margin-top: 1.3rem; }
+  .slide h2.display { font-size: clamp(1.7rem, 3vw, 2.35rem); }
+  .slide h3 { font-size: 1.05rem; margin-bottom: 0.5rem; }
+
+  /* cover */
+  #sec-00 { padding-top: 4rem; }
+  .cover-title { font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1.03; }
+  .cover-sub { font-size: 1.2rem; max-width: 46ch; color: var(--ink-soft); }
+  .cover-meta { font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink-soft); letter-spacing: 0.03em; }
+
+  .ticker-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    padding: 0.55rem 0;
+    margin-top: 2rem !important;
+  }
+  .ticker {
+    display: flex;
+    width: max-content;
+    gap: 2.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft);
+    animation: tick 38s linear infinite;
+  }
+  .ticker span b { color: var(--teal); }
+  @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .ticker { animation: none; } }
+
+  /* generic layout helpers */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+  @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--paper-raised);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+  }
+  .card h3 { font-family: var(--font-mono); text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.08em; color: var(--teal); }
+  .card.warn h3 { color: var(--rust); }
+  .card ul { margin: 0; padding-left: 1.1rem; }
+  .card li + li { margin-top: 0.4rem; }
+  .card li::marker { color: var(--ink-soft); }
+
+  .stat-row { display: flex; flex-wrap: wrap; gap: 1.6rem; }
+  .stat { min-width: 140px; }
+  .stat .v { font-family: var(--font-display); font-size: 2rem; color: var(--brass-strong); font-variant-numeric: tabular-nums; line-height: 1; }
+  .stat .k { font-size: 0.82rem; color: var(--ink-soft); margin-top: 0.3rem; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--hairline); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  thead th { font-family: var(--font-mono); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.07em; color: var(--ink-soft); background: var(--paper-raised); }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num, th.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td strong { color: var(--ink); }
+
+  .callout {
+    border-left: 3px solid var(--brass);
+    padding: 0.8rem 1.1rem;
+    background: var(--paper-raised);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+  .callout.risk { border-left-color: var(--rust); }
+
+  ol.agenda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  ol.agenda li { display: grid; grid-template-columns: 2.6rem 1fr; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px dashed var(--hairline); align-items: baseline; }
+  ol.agenda li:last-child { border-bottom: none; }
+  ol.agenda .idx { font-family: var(--font-mono); color: var(--brass); font-size: 0.95rem; }
+  ol.agenda .t { font-weight: 600; }
+  ol.agenda .d { color: var(--ink-soft); font-size: 0.88rem; display: block; margin-top: 0.15rem; }
+
+  footer.note {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    max-width: 62ch;
+  }
+
+  /* mobile: collapse rail */
+  @media (max-width: 860px) {
+    .rail { display: none; }
+    .topbar {
+      display: flex;
+      position: sticky; top: 0; z-index: 5;
+      background: var(--paper);
+      border-bottom: 1px solid var(--hairline);
+      padding: 0.7rem 1.1rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      color: var(--ink-soft);
+      justify-content: space-between;
+    }
+    .topbar strong { color: var(--brass-strong); }
+  }
+  @media (min-width: 861px) { .topbar { display: none; } }
+</style>
+<style>
+  /* cliffweng.com: back-link to the Writing section (scoped cw- class) */
+  .cw-back {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cw-back:hover { color: var(--brass-strong); }
+  .rail .cw-back { align-self: flex-start; padding: 0.1rem 0; }
+  .topbar { gap: 1rem; align-items: baseline; }
+  @media (max-width: 560px) { .topbar > span { display: none; } }
+</style>
+
+<div class="topbar"><a class="cw-back" href="/#/writing">&larr; Writing</a><span>THE COMPOUNDING CAREER</span><strong id="topbar-active">00 · Cover</strong></div>
+
+<div class="layout">
+  <nav class="rail" aria-label="Talk sections">
+    <a class="cw-back" href="/#/writing">&larr; Writing &middot; cliffweng.com</a>
+    <div class="rail-brand"><strong>The Compounding Career</strong>skills, moves &amp; mindset that pay off outside the paycheck</div>
+    <ul class="rail-list" id="rail-list">
+      <li><a href="#sec-00"><span class="n">00</span><span>Cover</span></a></li>
+      <li><a href="#sec-01"><span class="n">01</span><span>Agenda</span></a></li>
+      <li><a href="#sec-02"><span class="n">02</span><span>The talent stack</span></a></li>
+      <li><a href="#sec-03"><span class="n">03</span><span>Proof over claims</span></a></li>
+      <li><a href="#sec-04"><span class="n">04</span><span>Talk and listen</span></a></li>
+      <li><a href="#sec-05"><span class="n">05</span><span>Three career moves</span></a></li>
+      <li><a href="#sec-06"><span class="n">06</span><span>Jobs as arrangements</span></a></li>
+      <li><a href="#sec-07"><span class="n">07</span><span>Be the go-to person</span></a></li>
+      <li><a href="#sec-08"><span class="n">08</span><span>Ignore the noise</span></a></li>
+      <li><a href="#sec-09"><span class="n">09</span><span>Passion is competence</span></a></li>
+      <li><a href="#sec-10"><span class="n">10</span><span>Title vs. verb</span></a></li>
+      <li><a href="#sec-11"><span class="n">11</span><span>4% rule &amp; FU money</span></a></li>
+      <li><a href="#sec-12"><span class="n">12</span><span>Takeaways</span></a></li>
+    </ul>
+  </nav>
+
+  <main class="deck">
+
+    <section class="slide" id="sec-00">
+      <div class="slide-inner">
+        <p class="eyebrow">00 &middot; Cover</p>
+        <h1 class="cover-title">The Compounding Career</h1>
+        <p class="cover-sub">Why stacking skills, changing how you're paid, and doing the math on "enough" change more about your career than any single resume line.</p>
+        <p class="cover-meta">A companion talk on careers, mindset, and life goals &middot; July 2026</p>
+        <div class="ticker-wrap" aria-hidden="true">
+          <div class="ticker">
+            <span><b>TOP 0.1%</b> TALENT STACK</span><span><b>GITHUB</b> VERIFIABLE PROOF</span><span><b>BUY-SIDE</b> ENTREPRENEURIAL</span><span><b>PROFIT CENTER</b></span><span><b>K-1</b> PARTNERSHIP</span><span><b>ACQUI-HIRE</b></span><span><b>4% RULE</b></span><span><b>FU MONEY</b></span>
+            <span aria-hidden="true"><b>TOP 0.1%</b> TALENT STACK</span><span><b>GITHUB</b> VERIFIABLE PROOF</span><span><b>BUY-SIDE</b> ENTREPRENEURIAL</span><span><b>PROFIT CENTER</b></span><span><b>K-1</b> PARTNERSHIP</span><span><b>ACQUI-HIRE</b></span><span><b>4% RULE</b></span><span><b>FU MONEY</b></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-01">
+      <div class="slide-inner">
+        <p class="eyebrow">01 &middot; Agenda</p>
+        <h2 class="display">What we'll cover</h2>
+        <ol class="agenda">
+          <li><span class="idx">01</span><span><span class="t">Skill sets</span><span class="d">Why stacking rare skills multiplies rather than adds, and why a link beats a resume line.</span></span></li>
+          <li><span class="idx">02</span><span><span class="t">Career moves</span><span class="d">Sell-side to buy-side, cost center to profit center, W2 to K1 &mdash; three versions of the same move.</span></span></li>
+          <li><span class="idx">03</span><span><span class="t">Entrepreneurial mindset</span><span class="d">Treating every job as a mutual trade, becoming the go-to person, and why "startup risk" is overstated.</span></span></li>
+          <li><span class="idx">04</span><span><span class="t">Life goals</span><span class="d">Passion as a byproduct of competence, verbs over titles, and doing the actual math on "enough."</span></span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-02">
+      <div class="slide-inner">
+        <p class="eyebrow">02 &middot; Skill sets</p>
+        <h2 class="display">The talent stack: multiply, don't add</h2>
+        <p class="lede">Being top 5% in tech and top 20% in math/quant doesn't average out to "pretty good at two things" &mdash; assuming the two are roughly independent, the rarity compounds: 5% &times; 20% is a 1-in-100 profile. Add a third, independent skill &mdash; communication, top 10% &mdash; and that 1% becomes a 1-in-1,000 profile. The strategy isn't to be the best at one thing; it's to be genuinely good at several things few people bother combining.</p>
+        <div class="stat-row">
+          <div class="stat"><div class="v">Top 5%</div><div class="k">tech / engineering</div></div>
+          <div class="stat"><div class="v">&times; Top 20%</div><div class="k">math / quant</div></div>
+          <div class="stat"><div class="v">= Top 1%</div><div class="k">of the room</div></div>
+          <div class="stat"><div class="v">&times; Top 10%</div><div class="k">communication</div></div>
+          <div class="stat"><div class="v">= Top 0.1%</div><div class="k">of the room</div></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Skill combination</th><th>Roughly</th><th>What it looks like in the room</th></tr></thead>
+            <tbody>
+              <tr><td>Tech alone</td><td class="num">Top 5%</td><td>A strong engineer &mdash; one of many at any good company</td></tr>
+              <tr><td>Tech + math/quant</td><td class="num">Top 1%</td><td>Can build the system <em>and</em> derive the model behind it</td></tr>
+              <tr><td>Tech + math/quant + communication</td><td class="num">Top 0.1%</td><td>Can build it, prove the math, and get a skeptical room to say yes</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Why the multiplication works</h3>
+            <p>If two skills are genuinely independent, the population that has both shrinks by the product of the two rates, not the average. That's the core idea behind Scott Adams's "talent stack": a collection of ordinary-to-good skills, combined, can be rarer &mdash; and more valuable &mdash; than mastery of any single one.</p>
+          </div>
+          <div class="card warn">
+            <h3>The trap</h3>
+            <p>The arithmetic is a model, not a law &mdash; tech and quant skill overlap more than they're independent, so real numbers are softer than the decimals suggest. Don't chase three unrelated top-1% skills for a decade each; one deep skill plus two supporting ones at top-10&ndash;20% is the realistic version.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-03">
+      <div class="slide-inner">
+        <p class="eyebrow">03 &middot; Skill sets</p>
+        <h2 class="display">Verifiable proof beats a resume line</h2>
+        <p class="lede">"Strong in Python" is cheap to write and expensive for anyone else to check, so recruiters and investors have learned to discount it by default. A link runs the opposite way: cheap for the other side to verify, hard for you to fake &mdash; which is exactly why it carries more weight per word than any claim on a resume.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Link type</th><th>What it actually proves</th><th>Who checks it</th></tr></thead>
+            <tbody>
+              <tr><td><strong>LinkedIn</strong></td><td>Real history, plus third-party endorsements from people who'd have to lie to give them</td><td>Recruiters, investors, anyone before a first meeting</td></tr>
+              <tr><td><strong>Personal website</strong></td><td>You can explain your own work clearly, and cared enough to bother</td><td>Hiring managers, cold-outreach recipients</td></tr>
+              <tr><td><strong>GitHub repos</strong></td><td>Code you actually wrote, how you think, whether you finish things</td><td>Technical interviewers, co-founders</td></tr>
+              <tr><td><strong>Hackathon results</strong></td><td>You can ship under a deadline, with strangers, not just alone at your own pace</td><td>Recruiters &mdash; increasingly outside pure tech roles too</td></tr>
+              <tr><td><strong>Coursera / verified certificates</strong></td><td>You can teach yourself a new domain fast, dated and issued by a third party</td><td>Anyone evaluating a career pivot</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">Hackathons aren't only for engineers anymore. Case-competition-style events now run in finance, product, and design &mdash; a placement is a dated, third-party-verifiable data point whatever your major says.</div>
+        <p class="lede muted">The pattern underneath all five: each one turns a private claim into a public, dated, third-party artifact. "Verifiable" doesn't mean impressive &mdash; it means someone else already signed off on it before you showed up.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-04">
+      <div class="slide-inner">
+        <p class="eyebrow">04 &middot; Skill sets</p>
+        <h2 class="display">Talk and listen: small talk is relatability infrastructure</h2>
+        <p class="lede">Technical skill gets you in the room. Small talk is what lets you build trust with everyone else already in it &mdash; the analyst, the security guard, the CEO, the recruiter waiting for the elevator. It isn't a soft skill sitting next to the technical ones; it's the connective tissue that makes the others legible to people who can't evaluate them directly.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>What small talk actually does</h3>
+            <ul>
+              <li>Signals you see the other person as a person, not a means to an end</li>
+              <li>Buys you the benefit of the doubt when something goes wrong later</li>
+              <li>Surfaces information no formal channel will ever hand you &mdash; including "pain points," a few slides ahead</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>The half people skip: listening</h3>
+            <ul>
+              <li>Most advice stops at "talk" &mdash; networking, elevator pitches, self-promotion</li>
+              <li>Listening is what actually finds the problem worth solving</li>
+              <li>The ratio that works in a first conversation is closer to 70% listening, 30% talking</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout">The test: can you hold an unscripted two-minute conversation with someone two levels above or below you, about neither of your jobs? If yes, you can relate to almost anyone in a room &mdash; which is a large part of what actually turns a top 0.1% skill set into an offer.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-05">
+      <div class="slide-inner">
+        <p class="eyebrow">05 &middot; Career moves</p>
+        <h2 class="display">Three moves that change how you're paid</h2>
+        <p class="lede">These sound like three separate pieces of advice. They're really the same move, told three times: from being paid for your time to being paid for the outcome you own.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Move</th><th>From</th><th>To</th><th>Why it's a step up</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Sell-side &rarr; Buy-side</strong></td><td>Bank/dealer: you service the client, the revenue is the bank's</td><td>Asset manager, hedge fund, PE: you allocate the capital, the revenue sits closer to you</td><td>More entrepreneurial mandate, tighter link between your judgment and the outcome, generally a better lifestyle</td></tr>
+              <tr><td><strong>Cost center &rarr; Profit center</strong></td><td>A function the firm spends money to run (IT, ops, compliance, support)</td><td>A function that visibly generates revenue (trading desk, sales, deal team, a product line)</td><td>Budgets get cut first in a downturn; revenue generators get protected, and paid a share of what they bring in</td></tr>
+              <tr><td><strong>W2 &rarr; K1</strong></td><td>Salaried employee: fixed wage, employer withholds tax, upside capped at bonus</td><td>Partner: K-1 partnership income, a literal share of the entity's profit &mdash; and its risk</td><td>The clearest legal and financial marker that you've moved from working for the business to owning a piece of it</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout risk">None of these are free. Buy-side pay is more volatile year to year, a profit-center role carries real sales or PnL pressure, and K-1 income means capital genuinely at risk, not just a bigger paycheck. The move only makes sense once you'd rather have the upside and the risk than the certainty.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-06">
+      <div class="slide-inner">
+        <p class="eyebrow">06 &middot; Entrepreneurial mindset</p>
+        <h2 class="display">Every job is a mutually beneficial arrangement</h2>
+        <p class="lede">The default framing of a job is adversarial: negotiate a wage, the employer tries to minimize it, you extract as much as you can for as little effort. The entrepreneurial reframe is that a job is a trade freely entered by both sides because each expects to come out ahead &mdash; and that changes the question you lead with.</p>
+        <div class="grid-2">
+          <div class="card warn">
+            <h3>The employee question</h3>
+            <p>&ldquo;How much do you pay me?&rdquo; &mdash; starts from what you're owed, and puts the other side in a defensive posture from the first sentence.</p>
+          </div>
+          <div class="card">
+            <h3>The entrepreneur's question</h3>
+            <p>&ldquo;What can I do for you?&rdquo; &mdash; starts from the value you can create, and lets compensation follow as a consequence instead of a precondition.</p>
+          </div>
+        </div>
+        <div class="callout">This isn't an argument for working for free &mdash; it's about sequencing. Lead with the problem you can solve, and the pay conversation happens on much better terms, because you've demonstrated the value instead of asserting it. A founder pitching an investor, a consultant pitching a client, and an employee asking for a raise are all having the identical conversation underneath.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-07">
+      <div class="slide-inner">
+        <p class="eyebrow">07 &middot; Entrepreneurial mindset</p>
+        <h2 class="display">Be the go-to person</h2>
+        <p class="lede">Titles and org charts are lagging indicators. The leading indicator is simpler: when something breaks, or someone's stuck, whose name comes up first? That reputation is built one small, observant act at a time &mdash; well before any promotion formally recognizes it.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Problem solver</h3>
+            <p>Fix the thing nobody assigned to you but everyone is quietly annoyed by. Owning unassigned problems builds trust faster than owning assigned ones.</p>
+          </div>
+          <div class="card">
+            <h3>Mentor</h3>
+            <p>Teaching what you know is a nearly costless way to become indispensable &mdash; it rarely shows up on a scoreboard, but it's what people remember about a colleague years later.</p>
+          </div>
+          <div class="card">
+            <h3>Observant</h3>
+            <p>Pain points aren't announced in meetings; they show up in what people complain about at the coffee machine, or quietly route around instead of fixing.</p>
+          </div>
+        </div>
+        <div class="callout">This is the internal version of finding a startup idea: notice the friction nobody has gotten around to fixing, and become the person who fixes it. Do that enough times inside one organization and you stop needing to ask for the promotion.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-08">
+      <div class="slide-inner">
+        <p class="eyebrow">08 &middot; Entrepreneurial mindset</p>
+        <h2 class="display">Ignore the negative talk about startups</h2>
+        <p class="lede">The popular narrative treats a startup that "fails" as a wasted decade of low pay and high risk for nothing. The reality: even a startup that never becomes a real business often has one clean, valuable exit built in &mdash; the team itself, sold to someone who wants exactly the skills you spent two years building while solving the wrong problem.</p>
+        <div class="card">
+          <h3>Acqui-hire, defined</h3>
+          <p>A business deal where a larger company buys a smaller startup mainly to get its skilled staff, not to run the startup's product. The product is often shut down within months; the team is folded straight into the acquirer's existing roadmap.</p>
+          <ul>
+            <li>Founders and early employees typically get retention packages or equity in the acquirer, not just a payout for the company</li>
+            <li>It's a real, common outcome &mdash; not a consolation prize dressed up to sound better than it is</li>
+            <li>It changes the real downside of an early startup from "total loss" to "worst case, get folded into a bigger company with a package"</li>
+          </ul>
+        </div>
+        <div class="callout risk">The honest caveat: an acqui-hire is a floor, not a plan. It favors teams with genuinely rare, hard-to-hire-for skills &mdash; the kind the talent stack a few slides back is about &mdash; not every startup gets one, and it shouldn't be the reason you join.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-09">
+      <div class="slide-inner">
+        <p class="eyebrow">09 &middot; Life goals</p>
+        <h2 class="display">"Passion" is often just competence</h2>
+        <p class="lede">"Follow your passion" assumes passion arrives first and skill follows. In practice it runs the other way more often: people tend to love the work they've become good enough at to get real feedback, autonomy, and recognition from &mdash; competence produces the feeling that gets called passion, not the reverse.</p>
+        <div class="grid-2">
+          <div class="card warn">
+            <h3>The naive version</h3>
+            <p>Find the thing you love, then get good at it. Fails quietly for anyone who hasn't found "the thing" yet, who then concludes something is wrong with them.</p>
+          </div>
+          <div class="card">
+            <h3>The practical version</h3>
+            <p>Get good enough at something useful to earn autonomy, mastery, and recognition from it. The passion tends to show up afterward, attached to whatever you got good at.</p>
+          </div>
+        </div>
+        <div class="callout">Not an argument for grinding at something you hate &mdash; a reason not to wait for a lightning-bolt calling before committing to get good at something reasonable that's already in front of you.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-10">
+      <div class="slide-inner">
+        <p class="eyebrow">10 &middot; Life goals</p>
+        <h2 class="display">Focus on the verb, not the noun</h2>
+        <p class="lede">A job title is a noun assigned by an org chart; what you actually do all day is a set of verbs. Optimize for the title and you inherit whatever it means at this one company, this one year. Optimize for the verbs &mdash; build, price, persuade, teach, ship &mdash; and those transfer whole to the next company, the next industry, or your own.</p>
+        <div class="grid-2">
+          <div class="card warn">
+            <h3>Title-first</h3>
+            <p>&ldquo;I want to be a VP.&rdquo; Locks you into one company's ladder, one definition of the role, and a title that means something different at the next firm.</p>
+          </div>
+          <div class="card">
+            <h3>Verb-first</h3>
+            <p>&ldquo;I want to price complex risk and explain it to a non-specialist.&rdquo; True regardless of what any single company decides to call it &mdash; and portable to any employer that needs that verb done.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-11">
+      <div class="slide-inner">
+        <p class="eyebrow">11 &middot; Life goals</p>
+        <h2 class="display">The 4% rule, and "FU money"</h2>
+        <p class="lede">The 4% rule comes from retirement research (the "Trinity Study" and its successors): historically, withdrawing 4% of a portfolio's value in year one, and adjusting that dollar amount for inflation every year after, left the portfolio intact roughly 30 years out across the large majority of historical market scenarios. Turned around, it says something concrete: you're "financially independent" once you hold about 25 times your annual expenses, invested.</p>
+        <div class="stat-row">
+          <div class="stat"><div class="v">4%</div><div class="k">annual safe withdrawal rate</div></div>
+          <div class="stat"><div class="v">25x</div><div class="k">annual expenses needed, invested, to be "FI"</div></div>
+          <div class="stat"><div class="v">30 yrs</div><div class="k">horizon the original research tested</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>What it actually buys you</h3>
+            <p>Not necessarily "never work again." The practical value is optionality &mdash; enough of a cushion that no single employer, client, or deal has leverage over you, because you could walk away and be fine.</p>
+          </div>
+          <div class="card">
+            <h3>"FU money," plainly</h3>
+            <p>The blunt, informal name for that same cushion: enough saved that you can say no to a bad boss, a bad deal, or a bad year without it threatening your ability to eat or pay rent. It's a number, not a feeling &mdash; and smaller than most people assume once you actually run the 25x-expenses math.</p>
+          </div>
+        </div>
+        <div class="callout">Why this belongs at the end of a career talk: every move from earlier &mdash; buy-side, profit center, K-1, go-to-person, acqui-hire risk &mdash; reads differently once you have even a partial cushion. It's what turns "I need this job" into "I choose this job," which is the leverage this whole talk has been describing.</div>
+        <p class="lede muted">Life is more than your job. The point of the 4% number isn't early retirement as a finish line &mdash; it's removing the job's veto power over the rest of your life sooner than "someday."</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-12">
+      <div class="slide-inner">
+        <p class="eyebrow">12 &middot; Recap</p>
+        <h2 class="display">Takeaways</h2>
+        <ol class="agenda">
+          <li><span class="idx">1</span><span><span class="t">Stack skills, don't just deepen one.</span><span class="d">Multidisciplinary rarity compounds multiplicatively &mdash; tech + quant + communication beats any one alone.</span></span></li>
+          <li><span class="idx">2</span><span><span class="t">Make your claims checkable.</span><span class="d">A GitHub repo or a hackathon result outweighs a resume line because someone else already verified it.</span></span></li>
+          <li><span class="idx">3</span><span><span class="t">Ask what you can do, not what you're owed.</span><span class="d">Value-first framing changes every negotiation that follows, from a raise to a pitch.</span></span></li>
+          <li><span class="idx">4</span><span><span class="t">Be the person people route problems to.</span><span class="d">Reputation is built by noticing pain points before anyone assigns them to you.</span></span></li>
+          <li><span class="idx">5</span><span><span class="t">Know your number.</span><span class="d">The 4% rule turns "financial freedom" into an actual, calculable target &mdash; and changes the leverage in every job you take before you reach it.</span></span></li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.rail-list a'));
+    var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+    var topbarActive = document.getElementById('topbar-active');
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var idx = sections.indexOf(entry.target);
+        if (idx === -1) return;
+        links.forEach(function (a) { a.classList.remove('active'); });
+        links[idx].classList.add('active');
+        if (topbarActive) topbarActive.textContent = links[idx].querySelector('.n').textContent + ' · ' + links[idx].querySelector('span:last-child').textContent;
+      });
+    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+
+    sections.forEach(function (s) { if (s) io.observe(s); });
+  })();
+</script>
+
+</body></html>

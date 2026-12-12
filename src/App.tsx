@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import {
+  essays,
   guides,
   helpItems,
   linkedInUrl,
@@ -232,10 +233,21 @@ function Home() {
         <p className="kicker">Writing</p>
         <h2 id="writing-heading">The Systems Lens</h2>
         <p className="soon">
-          Long-form memos on systems, capital markets, and cross-border
-          engineering are coming soon.
+          Long-form notes on systems, capital markets, and careers.
         </p>
-        <p>In the meantime, my study guides are open to read:</p>
+        <ul className="projects essays">
+          {essays.map((essay) => (
+            <li key={essay.href}>
+              <Outbound className="project" href={essay.href}>
+                <span className="kind">{essay.kind}</span>
+                <h3>{essay.name}</h3>
+                <p>{essay.blurb}</p>
+                <span className="go">Read</span>
+              </Outbound>
+            </li>
+          ))}
+        </ul>
+        <p className="guides-intro">My study guides are open to read:</p>
         <ul className="guides">
           {guides.map((g) => (
             <li key={g.href}>

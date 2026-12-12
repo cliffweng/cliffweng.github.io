@@ -327,6 +327,14 @@ ul {
   max-width: 40rem;
 }
 
+.essays {
+  margin-top: 1.5rem;
+}
+
+.guides-intro {
+  margin-top: 2.5rem;
+}
+
 .guides {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
