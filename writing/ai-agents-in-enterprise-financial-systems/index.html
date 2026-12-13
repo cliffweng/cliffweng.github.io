@@ -1,0 +1,670 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style>
+<title>AI Agents in Enterprise Financial Systems</title>
+<meta name="description" content="Where AI agents actually work in enterprise finance, why most pilots quietly fail, and the controls that turn a demo into a system.">
+<meta name="author" content="Cliff W.">
+<link rel="canonical" href="https://cliffweng.com/writing/ai-agents-in-enterprise-financial-systems/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="AI Agents in Enterprise Financial Systems">
+<meta property="og:description" content="Where AI agents actually work in enterprise finance, why most pilots quietly fail, and the controls that turn a demo into a system.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://cliffweng.com/writing/ai-agents-in-enterprise-financial-systems/">
+<meta name="twitter:card" content="summary">
+</head><body>
+<style>
+  :root {
+    --paper: #f3efe2;
+    --paper-raised: #e9e1cc;
+    --ink: #211d17;
+    --ink-soft: #6d6151;
+    --brass: #93611f;
+    --brass-strong: #6f4a17;
+    --teal: #235650;
+    --rust: #8a3b2a;
+    --hairline: rgba(33,29,23,0.18);
+    --shadow: rgba(33,29,23,0.10);
+    --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #18140f;
+      --paper-raised: #221c14;
+      --ink: #ece3d0;
+      --ink-soft: #a5967e;
+      --brass: #d9a75a;
+      --brass-strong: #eec488;
+      --teal: #6bab9f;
+      --rust: #d98268;
+      --hairline: rgba(236,227,208,0.16);
+      --shadow: rgba(0,0,0,0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #18140f;
+    --paper-raised: #221c14;
+    --ink: #ece3d0;
+    --ink-soft: #a5967e;
+    --brass: #d9a75a;
+    --brass-strong: #eec488;
+    --teal: #6bab9f;
+    --rust: #d98268;
+    --hairline: rgba(236,227,208,0.16);
+    --shadow: rgba(0,0,0,0.35);
+  }
+  :root[data-theme="light"] {
+    --paper: #f3efe2;
+    --paper-raised: #e9e1cc;
+    --ink: #211d17;
+    --ink-soft: #6d6151;
+    --brass: #93611f;
+    --brass-strong: #6f4a17;
+    --teal: #235650;
+    --rust: #8a3b2a;
+    --hairline: rgba(33,29,23,0.18);
+    --shadow: rgba(33,29,23,0.10);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16.5px;
+    line-height: 1.6;
+  }
+  ::selection { background: var(--brass); color: var(--paper); }
+
+  a { color: var(--brass-strong); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:hover { color: var(--rust); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; color: var(--ink); }
+  .eyebrow {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.72rem;
+    color: var(--brass);
+    margin: 0 0 0.9rem;
+  }
+  .lede { max-width: 62ch; font-size: 1.08rem; color: var(--ink); }
+  .lede.muted, p.muted { color: var(--ink-soft); }
+
+  .layout { display: flex; align-items: flex-start; }
+
+  /* --- rail nav --- */
+  .rail {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 250px;
+    flex: none;
+    padding: 1.6rem 1.1rem 1.6rem 1.6rem;
+    border-right: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 1.3rem;
+    overflow-y: auto;
+  }
+  .rail-brand {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+  .rail-brand strong { display: block; color: var(--ink); font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; }
+  .rail-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .rail-list a {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    padding: 0.36rem 0.4rem;
+    border-radius: 4px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 0.86rem;
+    transition: color 0.15s, background 0.15s;
+  }
+  .rail-list a .n { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-soft); opacity: 0.7; min-width: 1.4em; }
+  .rail-list a:hover { color: var(--ink); background: var(--paper-raised); }
+  .rail-list a.active { color: var(--brass-strong); background: var(--paper-raised); font-weight: 600; }
+  .rail-list a.active .n { color: var(--brass-strong); opacity: 1; }
+
+  .deck { flex: 1; min-width: 0; }
+
+  .slide {
+    padding: 5.2rem clamp(1.5rem, 5vw, 4.5rem) 3.4rem;
+    max-width: 980px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .slide:last-of-type { border-bottom: none; }
+  .slide-inner > * + * { margin-top: 1.3rem; }
+  .slide h2.display { font-size: clamp(1.7rem, 3vw, 2.35rem); }
+  .slide h3 { font-size: 1.05rem; margin-bottom: 0.5rem; }
+
+  /* cover */
+  #sec-00 { padding-top: 4rem; }
+  .cover-title { font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1.03; }
+  .cover-sub { font-size: 1.2rem; max-width: 46ch; color: var(--ink-soft); }
+  .cover-meta { font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink-soft); letter-spacing: 0.03em; }
+
+  .ticker-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    padding: 0.55rem 0;
+    margin-top: 2rem !important;
+  }
+  .ticker {
+    display: flex;
+    width: max-content;
+    gap: 2.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft);
+    animation: tick 38s linear infinite;
+  }
+  .ticker span b { color: var(--teal); }
+  @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .ticker { animation: none; } }
+
+  /* generic layout helpers */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+  @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--paper-raised);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+  }
+  .card h3 { font-family: var(--font-mono); text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.08em; color: var(--teal); }
+  .card.warn h3 { color: var(--rust); }
+  .card ul { margin: 0; padding-left: 1.1rem; }
+  .card li + li { margin-top: 0.4rem; }
+  .card li::marker { color: var(--ink-soft); }
+
+  .stat-row { display: flex; flex-wrap: wrap; gap: 1.6rem; }
+  .stat { min-width: 140px; }
+  .stat .v { font-family: var(--font-display); font-size: 2rem; color: var(--brass-strong); font-variant-numeric: tabular-nums; line-height: 1; }
+  .stat .k { font-size: 0.82rem; color: var(--ink-soft); margin-top: 0.3rem; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--hairline); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  thead th { font-family: var(--font-mono); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.07em; color: var(--ink-soft); background: var(--paper-raised); }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num, th.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td strong { color: var(--ink); }
+
+  .callout {
+    border-left: 3px solid var(--brass);
+    padding: 0.8rem 1.1rem;
+    background: var(--paper-raised);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+  .callout.risk { border-left-color: var(--rust); }
+
+  ol.agenda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  ol.agenda li { display: grid; grid-template-columns: 2.6rem 1fr; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px dashed var(--hairline); align-items: baseline; }
+  ol.agenda li:last-child { border-bottom: none; }
+  ol.agenda .idx { font-family: var(--font-mono); color: var(--brass); font-size: 0.95rem; }
+  ol.agenda .t { font-weight: 600; }
+  ol.agenda .d { color: var(--ink-soft); font-size: 0.88rem; display: block; margin-top: 0.15rem; }
+
+  footer.note {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    max-width: 62ch;
+  }
+
+  /* mobile: collapse rail */
+  @media (max-width: 860px) {
+    .rail { display: none; }
+    .topbar {
+      display: flex;
+      position: sticky; top: 0; z-index: 5;
+      background: var(--paper);
+      border-bottom: 1px solid var(--hairline);
+      padding: 0.7rem 1.1rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      color: var(--ink-soft);
+      justify-content: space-between;
+    }
+    .topbar strong { color: var(--brass-strong); }
+  }
+  @media (min-width: 861px) { .topbar { display: none; } }
+</style>
+<style>
+  /* cliffweng.com: back-link to the Writing section (scoped cw- class) */
+  .cw-back {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cw-back:hover { color: var(--brass-strong); }
+  .rail .cw-back { align-self: flex-start; padding: 0.1rem 0; }
+  .topbar { gap: 1rem; align-items: baseline; }
+  @media (max-width: 560px) { .topbar > span { display: none; } }
+</style>
+<style>
+  /* additions for this talk, built only from the existing design tokens */
+  .card p { margin: 0; }
+  .card p + p, .card ul + p, .card p + ul { margin-top: 0.6rem; }
+  .callout strong { color: var(--ink); }
+  code { font-family: var(--font-mono); font-size: 0.86em; background: var(--paper-raised); border: 1px solid var(--hairline); border-radius: 4px; padding: 0.05em 0.35em; }
+  td code { background: transparent; }
+  p.lede.muted { font-family: var(--font-display); font-size: 1.2rem; font-style: italic; border-left: 3px solid var(--brass); padding-left: 1.1rem; }
+  ul.checklist { list-style: none; margin: 0; padding: 0; }
+  ul.checklist li { position: relative; padding: 0.5rem 0 0.5rem 1.9rem; border-bottom: 1px dashed var(--hairline); }
+  ul.checklist li:last-child { border-bottom: none; }
+  ul.checklist li::before { content: ""; position: absolute; left: 0.1rem; top: 0.8rem; width: 0.9rem; height: 0.9rem; border: 1.5px solid var(--teal); border-radius: 3px; }
+</style>
+
+<div class="topbar"><a class="cw-back" href="/#/writing">&larr; Writing</a><span>AI AGENTS IN ENTERPRISE FINANCE</span><strong id="topbar-active">00 · Cover</strong></div>
+
+<div class="layout">
+  <nav class="rail" aria-label="Talk sections">
+    <a class="cw-back" href="/#/writing">&larr; Writing &middot; cliffweng.com</a>
+    <div class="rail-brand"><strong>AI Agents in Enterprise Financial Systems</strong>where agents work, why pilots fail &amp; the controls that matter</div>
+    <ul class="rail-list" id="rail-list">
+      <li><a href="#sec-00"><span class="n">00</span><span>Cover</span></a></li>
+      <li><a href="#sec-01"><span class="n">01</span><span>Agenda</span></a></li>
+      <li><a href="#sec-02"><span class="n">02</span><span>The spectrum</span></a></li>
+      <li><a href="#sec-03"><span class="n">03</span><span>Where agents work</span></a></li>
+      <li><a href="#sec-04"><span class="n">04</span><span>Where they don&#x27;t (yet)</span></a></li>
+      <li><a href="#sec-05"><span class="n">05</span><span>Fluency vs. evidence</span></a></li>
+      <li><a href="#sec-06"><span class="n">06</span><span>Six mistakes</span></a></li>
+      <li><a href="#sec-07"><span class="n">07</span><span>The agent loop</span></a></li>
+      <li><a href="#sec-08"><span class="n">08</span><span>The trust stack</span></a></li>
+      <li><a href="#sec-09"><span class="n">09</span><span>The approval boundary</span></a></li>
+      <li><a href="#sec-10"><span class="n">10</span><span>Hard controls</span></a></li>
+      <li><a href="#sec-11"><span class="n">11</span><span>Provenance</span></a></li>
+      <li><a href="#sec-12"><span class="n">12</span><span>What breaks</span></a></li>
+      <li><a href="#sec-13"><span class="n">13</span><span>Vendor questions</span></a></li>
+      <li><a href="#sec-14"><span class="n">14</span><span>Takeaways</span></a></li>
+    </ul>
+  </nav>
+
+  <main class="deck">
+
+    <section class="slide" id="sec-00">
+      <div class="slide-inner">
+        <p class="eyebrow">00 &middot; Cover</p>
+        <h1 class="cover-title">AI Agents in Enterprise Financial Systems</h1>
+        <p class="cover-sub">Where agents actually work, why most pilots quietly fail, and the controls that turn a demo into a system.</p>
+        <p class="cover-meta">A talk for finance professionals on agentic AI &middot; December 2026</p>
+        <div class="ticker-wrap" aria-hidden="true">
+          <div class="ticker">
+            <span><b>RECONCILIATION</b></span><span><b>ISDA SCHEDULES</b></span><span><b>KYC</b></span><span><b>TRADE SUPPORT</b></span><span><b>EVAL SETS</b></span><span><b>KILL SWITCH</b></span><span><b>AUDIT TRAIL</b></span><span><b>PROVENANCE</b></span><span><b>APPROVAL BOUNDARY</b></span>
+            <span aria-hidden="true"><b>RECONCILIATION</b></span><span><b>ISDA SCHEDULES</b></span><span><b>KYC</b></span><span><b>TRADE SUPPORT</b></span><span><b>EVAL SETS</b></span><span><b>KILL SWITCH</b></span><span><b>AUDIT TRAIL</b></span><span><b>PROVENANCE</b></span><span><b>APPROVAL BOUNDARY</b></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-01">
+      <div class="slide-inner">
+        <p class="eyebrow">01 &middot; Agenda</p>
+        <h2 class="display">What we'll cover</h2>
+        <ol class="agenda">
+          <li><span class="idx">01</span><span><span class="t">The spectrum</span><span class="d">Copilot, agent, and autonomous workflow are three levels of machine agency with three different risk profiles.</span></span></li>
+          <li><span class="idx">02</span><span><span class="t">Where agents work, and where they don't (yet)</span><span class="d">Four lanes that pay off today, and the honest boundaries around them.</span></span></li>
+          <li><span class="idx">03</span><span><span class="t">Why pilots fail</span><span class="d">Six mistakes that are really one: taking fluency as evidence.</span></span></li>
+          <li><span class="idx">04</span><span><span class="t">The trust architecture</span><span class="d">The loop, the three layers of trust, the approval boundary, and provenance.</span></span></li>
+          <li><span class="idx">05</span><span><span class="t">Agents in production</span><span class="d">What breaks, what catches it, and five questions that end most sales pitches honestly.</span></span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-02">
+      <div class="slide-inner">
+        <p class="eyebrow">02 &middot; Orientation</p>
+        <h2 class="display">Copilot, agent, autonomous workflow</h2>
+        <p class="lede">Over the past year the question across finance has stopped being about what a model can <em>say</em> and started being about what it can <em>do</em>. That holds whether you run a portfolio, cover credits, clear operations breaks, own a risk report, or build the systems underneath. In this industry the shift changes everything, because doing is where the liability lives. Three levels of machine agency cover almost every product being pitched today, and each step up raises the cost of a silent error.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Level</th><th>Who drives</th><th>What it looks like on a desk</th><th>Where the human sits</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Copilot</strong> (2023&ndash;2024)</td><td>The human. The model suggests</td><td>Drafting a client email, summarizing a credit memo, autocompleting a SQL query</td><td>Reviews every output before it leaves the desk</td></tr>
+              <tr><td><strong>Agent</strong> (2025)</td><td>The model, inside a bounded loop</td><td>Read the break report, pull the ledger entries, propose the match</td><td>Approves the result before anything posts</td></tr>
+              <tr><td><strong>Autonomous workflow</strong> (2025+)</td><td>The model, end to end on one defined lane</td><td>Ingest, classify, reconcile, and post, with rule-based checks throughout</td><td>Handles exceptions only</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><strong>The only question that matters:</strong> it is never <em>"how smart is the model?"</em> It is <em>"what happens when it is wrong, and who notices?"</em> Controls have to scale <em>with</em> autonomy, not trail behind it.</div>
+        <p><strong>The thesis of this talk:</strong> in finance, an agent is only as trustworthy as three things around it: its <strong>verification</strong>, its <strong>audit trail</strong>, and its <strong>human approval boundary</strong>. Autonomy without those three isn't innovation. It is an unmonitored trading desk.</p>
+        <h3>Six terms, in plain English</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Term</th><th>What it means here</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Agent</strong></td><td>Software that uses an AI model to take steps on its own (look things up, use systems, propose actions), not just answer questions in a chat window</td></tr>
+              <tr><td><strong>Deterministic check</strong></td><td>A fixed, rule-based test with one right answer, like "do the two amounts match to the cent?" The model can't argue with it</td></tr>
+              <tr><td><strong>Eval set</strong></td><td>An answer key: a fixed set of real past cases with known correct answers, used to grade the agent before every release</td></tr>
+              <tr><td><strong>Audit trail</strong></td><td>A complete record of what the agent saw, which systems it touched, and what it proposed, detailed enough to replay any decision later</td></tr>
+              <tr><td><strong>Approval boundary</strong></td><td>A written line between what the agent may do alone, what needs a human's sign-off, and what it may never do</td></tr>
+              <tr><td><strong>Provenance</strong></td><td>Where a piece of data came from: which system, which version, as of which date</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-03">
+      <div class="slide-inner">
+        <p class="eyebrow">03 &middot; Where agents work</p>
+        <h2 class="display">Four lanes with real payoff today</h2>
+        <p class="lede">The lanes where agents already earn their keep look unglamorous for the same reason they work: each one has a ground truth, an independent record the agent's answer can be checked against. Either the numbers tie out or they don't.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Lane</th><th>The work</th><th>The ground truth</th><th>Who signs</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Reconciliation</strong></td><td>Resolving "breaks," the mismatches between the firm's books and those of custodians and prime brokers</td><td>The ledger. Amounts tie or they don't</td><td>Ops approves the proposed matches</td></tr>
+              <tr><td><strong>Document reading</strong></td><td>Pulling covenants (a borrower's promises), key dates, and triggers out of credit agreements, ISDA derivatives contracts, offering documents, and loan docs</td><td>The deal database the extraction is checked against</td><td>The analyst who owns the deal</td></tr>
+              <tr><td><strong>Trade support &amp; ops</strong></td><td>Checking settlement instructions, handling corporate-action elections (dividends, tenders, splits), issuing collateral calls</td><td>Structured inputs with a clear "done" state</td><td>Ops, on exceptions</td></tr>
+              <tr><td><strong>KYC &amp; onboarding</strong></td><td>Know-your-customer checks: collecting, classifying, and cross-checking a new client's documents against sanctions lists and company registries</td><td>The registry and the sanctions list</td><td>A human signs the determination. The agent only assembles the file</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>On reconciliation, the pitch is that an agent triages the large majority of breaks that are just timing or fee mismatches and surfaces the few that are real. Document reading is where LLMs are already in real production use. That use is reading and research, not pricing or trading signals.</p>
+        <div class="callout"><strong>The common thread:</strong> agents work in finance where verification is cheap and the cost of a wrong answer is bounded.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-04">
+      <div class="slide-inner">
+        <p class="eyebrow">04 &middot; Honest boundaries</p>
+        <h2 class="display">Where agents don't work (yet)</h2>
+        <p class="lede">Honest boundaries beat ambitious demos. The workflows below aren't off limits forever. They're off limits today, because none of them has an independent way to define "correct."</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Not yet</h3>
+            <ul>
+              <li><strong>Pricing &amp; trading signals.</strong> A model that has never seen a market regime can't price through one. An LLM trade idea with no backtest, no risk limit, and no human owner is a research note, not a signal.</li>
+              <li><strong>Credit judgment.</strong> Whether a borrower is deteriorating is a judgment about people and their incentives under stress. It isn't a classification problem with a clean label.</li>
+              <li><strong>Novel regulatory interpretation.</strong> A genuinely ambiguous rule calls for a conversation with counsel, not a confident paragraph from a model that can't be deposed.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>The test</h3>
+            <ul>
+              <li><strong>Is there an independent answer key?</strong> If you can't define "correct" without the model, you can't deploy the agent. You can only demo it.</li>
+              <li><strong>How loud is the failure?</strong> If the failure mode is <em>"nobody notices for a quarter,"</em> it isn't an agent lane yet.</li>
+              <li><strong>Start where errors are loud and cheap.</strong> Earn the next lane with data from the last one.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-05">
+      <div class="slide-inner">
+        <p class="eyebrow">05 &middot; Why pilots fail</p>
+        <h2 class="display">Fluency is cheap. Evidence is the job.</h2>
+        <p class="lede">Every bank, asset manager, and fintech is running an agent pilot, and most of them will quietly fail. The cause usually isn't a bad model. The same handful of mistakes keep showing up under different job titles. Put them side by side and they rhyme: a chatbot that <em>sounds</em> like it reconciled, an eval that was a show of hands, a guardrail that was a polite request, an answer with no provenance, a demo that stood in for a system. Each time, the team accepted <strong>fluency</strong>, meaning a confident, well-written answer, in place of <strong>evidence</strong>: a log, a score, a tie-out, a replay.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Why finance falls for it</h3>
+        <p>Finance runs on confident prose. Credit memos, investment theses, client letters: the industry rewards people who sound certain. Models are fluent by design, and to a room of smart people under time pressure, fluency reads as competence.</p>
+          </div>
+          <div class="card">
+            <h3>The reframe</h3>
+        <p>Judge an agent the way you'd judge a junior analyst. The question isn't how confident the first draft sounds. It's whether the workpapers tie out, the sources are cited, and the errors get caught before they leave the desk.</p>
+          </div>
+        </div>
+        <p class="lede muted">A model can be right 98% of the time and still be undeployable if the 2% is silent, unlogged, and unrecoverable. Trust is an architecture, not a vibe.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-06">
+      <div class="slide-inner">
+        <p class="eyebrow">06 &middot; The diagnosis</p>
+        <h2 class="display">Six mistakes, six controls</h2>
+        <p class="lede">This is the table to leave on screen during Q&amp;A, and it applies whether the agent sits in operations, research, risk, or client service. Each mistake maps to one control, and the fix is always structural, never a better prompt. The examples are the kind of failure each mistake produces. The rest of the talk builds the controls.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Mistake</th><th>What it looks like on the desk</th><th>The control that fixes it</th><th>Built in</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1. Treating agents as chatbots</strong></td><td>Asked to "check the settlement fails" (trades that didn't settle on time), it returns a plausible list. It never queried the settlement system, and one "fail" had already settled that morning</td><td>Structured tools, a deterministic "done" check, a log of every tool call</td><td>§07</td></tr>
+              <tr><td><strong>2. Skipping evals</strong></td><td>Aces the demo on three clean credit agreements, then pulls the wrong maturity date from a scanned amendment with total confidence. Nobody notices for a month</td><td>A fixed eval set from real historical cases, scored before every release</td><td>§08</td></tr>
+              <tr><td><strong>3. No kill switch, no rollback</strong></td><td>A feed changes format on a Friday night. The agent runs all weekend and queues hundreds of bad proposals for Monday</td><td>A named owner, a one-minute kill switch, a bulk rollback, all rehearsed</td><td>§10</td></tr>
+              <tr><td><strong>4. Prompt-only guardrails</strong></td><td>Told not to share client positions, it pastes position detail into a draft client email because the user asked it to "summarize the exposure"</td><td>Enforcement at the tool and system layer: scoped credentials, redaction, approval gates</td><td>§10</td></tr>
+              <tr><td><strong>5. Ignoring lineage</strong></td><td>Flags a covenant breach from a stale-cache Q2 statement the borrower had already restated. The result: an escalation, a client call, an apology</td><td>Provenance on every input, freshness thresholds, reproducible results</td><td>§11</td></tr>
+              <tr><td><strong>6. Demos mistaken for production</strong></td><td>A KYC demo clears a clean entity in four minutes. The first real one has nested holdings in three jurisdictions and a sanctions near-miss, and the agent's confident "clear" takes two days to unwind</td><td>Judge it on real volume and the ugly cases, and demand the answer key, the audit trail, and the off switch before it goes live</td><td>§08, §13</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-07">
+      <div class="slide-inner">
+        <p class="eyebrow">07 &middot; The loop</p>
+        <h2 class="display">Anatomy of a finance agent</h2>
+        <p class="lede">An agent is defined by its <strong>tools and its exit condition</strong>, not by how well it talks. Under the hood it runs a simple loop (observe, reason, act, verify) that engineers call ReAct. In finance, though, every tool it uses is a system of record, the official source for positions, trades, or contracts, and something is always watching the ledger.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Step</th><th>What the agent does</th><th>The finance guardrail</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1. Observe</strong></td><td>Reads the break report, the position file, the contract clause</td><td>Always from the source system, never from memory</td></tr>
+              <tr><td><strong>2. Reason</strong></td><td>Forms a hypothesis, e.g. "this break is just a one-day settlement delay"</td><td>States the evidence that would prove it</td></tr>
+              <tr><td><strong>3. Act</strong></td><td>Makes structured tool calls such as <code>get_positions</code>, <code>fetch_contract</code>, <code>query_ledger</code></td><td>Read-only copies of the data first. Anything that changes a record goes through a separate, gated path</td></tr>
+              <tr><td><strong>4. Verify &amp; loop</strong></td><td>Checks each proposed entry against fixed, rule-based tests</td><td>Amounts tie, dates fall within window, the counterparty exists, all before a human sees it</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><strong>The agent proposes, the system verifies, the human approves.</strong> The agent never sees cash, positions, or risk limits it doesn't need, and it never <em>decides</em> on them. When something goes wrong, the default is to hold, not to act. If it can't act on a system and prove what it did, it's a chatbot. That's useful, but it shouldn't be sold internally as an agent.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-08">
+      <div class="slide-inner">
+        <p class="eyebrow">08 &middot; The trust stack</p>
+        <h2 class="display">Three layers that make an agent deployable</h2>
+        <p class="lede">Each layer catches what the one before it misses. Skip one and the other two are guarding a gap.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Layer</th><th>What it does</th><th>Finance example</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1. Deterministic verification</strong></td><td>Rules that can't be argued with: amounts tie, dates are valid, fields are complete</td><td>A proposed reconciliation match is rejected automatically if the amounts differ by even a cent</td></tr>
+              <tr><td><strong>2. Offline &amp; online evals</strong></td><td>A fixed set of real historical cases scored before every release, plus live sampling afterward</td><td>A document-extraction agent has to beat its baseline on last quarter's credit agreements before it ships</td></tr>
+              <tr><td><strong>3. Audit trail</strong></td><td>Every input, tool call, and decision logged with the model version and prompt, and replayable on demand</td><td>When compliance asks "why did this posting happen?", the answer is a log, not someone's memory</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Evals, done honestly</h3>
+        <p>Build the eval set from <strong>real historical cases</strong>, including the ugly ones: scans, amendments, restructurings. Track the score over time like any other production metric.</p>
+          </div>
+          <div class="card">
+            <h3>Upgrades aren't automatic</h3>
+        <p>A model upgrade that lowers your eval score is a regression, not an upgrade, whatever the vendor's benchmark says. Re-run the set on every model change.</p>
+          </div>
+        </div>
+        <div class="callout"><strong>The non-negotiable:</strong> if you can't replay an agent's decision from its logs, you can't defend it to an auditor, a regulator, or your own risk committee. Build the trail first and add autonomy second. <strong>No log, no launch.</strong></div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-09">
+      <div class="slide-inner">
+        <p class="eyebrow">09 &middot; The boundary</p>
+        <h2 class="display">What the agent may never do alone</h2>
+        <p class="lede">Before any agent goes live, write down which actions it may take on its own, which need approval, and which are forbidden outright. Fit it on one page and have the business owner sign it: the desk head, the head of operations, whoever owns the outcome. That page is the most important artifact in the project, and it costs nothing to write.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Autonomous</th><th>Needs human approval</th><th>Forbidden, full stop</th></tr></thead>
+            <tbody>
+              <tr><td>Read source systems through read-only copies</td><td>Resolving a break the agent has proposed</td><td>Moving cash, posting journal entries, or settling trades without approval</td></tr>
+              <tr><td>Classify, triage, and assemble evidence</td><td>Covenant flags and other extractions that drive a decision</td><td>Changing a risk limit. An agent that can raise its own limit is an unmonitored trader</td></tr>
+              <tr><td>Draft filings and client materials</td><td>Anything that leaves the firm</td><td>Attesting a regulatory filing (a human signs) or making client commitments on pricing, terms, or fee waivers</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Approval has to be real</h3>
+        <p>A human clicking "approve" on 200 items a day without reading them isn't a control. It's a rubber stamp with a liability trail. Design the queue so the human sees only exceptions, with the evidence attached, and never batch-approves.</p>
+          </div>
+          <div class="card">
+            <h3>Exceptions route up, not around</h3>
+        <p>When the agent's confidence is low or its checks disagree, the item goes to a human with full context. It does not go to a retry loop that will eventually force an answer through.</p>
+          </div>
+        </div>
+        <p class="lede muted">Automate the <em>assembly</em> of the decision, never the <em>accountability</em> for it.</p>
+        <p><strong>The test:</strong> ask the team that owns the workflow, <em>"If this agent silently did the wrong thing for a week, what would catch it?"</em> If the answer is "the human would notice," you don't have a boundary. You have a hope.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-10">
+      <div class="slide-inner">
+        <p class="eyebrow">10 &middot; Enforcement</p>
+        <h2 class="display">Controls a model can't talk its way out of</h2>
+        <p class="lede">"Please don't do that" isn't a control. A paragraph in the system prompt (never move money, never share client data, always ask before posting) works until the context gets long or the instruction conflicts with what the user just asked. Then it fails silently, because a prompt is a suggestion, not a constraint.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Enforce below the prompt</h3>
+            <ul>
+              <li><strong>Scoped credentials:</strong> system logins that physically can't reach the payment system</li>
+              <li><strong>Read-only copies</strong> of data for research</li>
+              <li><strong>Output filters</strong> that strip out positions and personal client data before anything leaves the firm</li>
+              <li><strong>Approval gates</strong> on every write path</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Make it stoppable</h3>
+            <ul>
+              <li>A <strong>named owner</strong> with a pager</li>
+              <li>A <strong>kill switch</strong> that stops it in under a minute, rehearsed before the incident</li>
+              <li>A <strong>bulk rollback</strong> that retracts its proposals</li>
+              <li><strong>Damage caps set before launch:</strong> a daily action budget and an automatic halt above an error-rate threshold</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout"><strong>The rule:</strong> a control the model can talk itself out of is not a control. If your answer to "what can it never do?" is a line in a prompt and not a blocked tool, you haven't drawn the line yet.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-11">
+      <div class="slide-inner">
+        <p class="eyebrow">11 &middot; Provenance</p>
+        <h2 class="display">The unsexy part that decides everything</h2>
+        <p class="lede">Where the data came from matters as much as what the model said. A covenant pulled from a superseded credit agreement is worse than no extraction at all, because it looks authoritative.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Requirement</th><th>What it means in practice</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Provenance on every input</strong></td><td>Source system, as-of date, and version attached to every document and file the agent reads</td></tr>
+              <tr><td><strong>Freshness thresholds</strong></td><td>The agent refuses to act on data older than the lane allows, including yesterday's positions file when the feed is late</td></tr>
+              <tr><td><strong>Least-privilege data access</strong></td><td>Client names, positions, and deal terms aren't training data or prompt filler for a shared model. Scope access the way you would for a new hire: minimal, logged, revocable</td></tr>
+              <tr><td><strong>Reproducible results</strong></td><td>Each result is stored once with the model version and prompt, so any answer can be reproduced and any error traced to a specific input</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><strong>Regulator-ready posture:</strong> assume someone will ask how a decision was made. If answering means rebuilding a chat history from memory, the design is wrong. The design is right when the answer is a query against a log. If you can't say <em>which document, which version, which date</em>, the workflow isn't compliant. It's a liability with a nice interface.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-12">
+      <div class="slide-inner">
+        <p class="eyebrow">12 &middot; In production</p>
+        <h2 class="display">What breaks, and what catches it</h2>
+        <p class="lede">None of these failures needs a bad model, only a missing control.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Failure mode</th><th>What it looks like</th><th>What catches it</th></tr></thead>
+            <tbody>
+              <tr><td><strong>The doom loop</strong></td><td>Retries the same failed match over and over, burning budget and cluttering its own context</td><td>Cap retries (e.g. three attempts), then escalate to a human with the full attempt history</td></tr>
+              <tr><td><strong>Silent amount drift</strong></td><td>"Fixes" a break by tweaking a rounding assumption or dropping a fee line. The numbers tie but the economics are wrong</td><td>The agent may never modify the verification rules or the source data. Amounts should tie because the world ties, not because the agent negotiated with the spreadsheet</td></tr>
+              <tr><td><strong>Stale context</strong></td><td>Works from yesterday's positions file because nobody told it the feed was late</td><td>An as-of timestamp on every input, plus a hard freshness threshold</td></tr>
+              <tr><td><strong>The runaway weekend</strong></td><td>An upstream format change goes unnoticed and bad proposals pile up for days</td><td>Error-rate auto-halt, an owner on call, and bulk rollback (§10)</td></tr>
+              <tr><td><strong>Approval fatigue</strong></td><td>The approver clears 300 items a day and stops reading. The control exists only on paper</td><td>Shrink the queue by raising autonomy only for the safest sub-cases, and sample the rest with real attention</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-13">
+      <div class="slide-inner">
+        <p class="eyebrow">13 &middot; Due diligence</p>
+        <h2 class="display">Five questions for any vendor, or your own team</h2>
+        <p class="lede">None of these questions tests the model's intelligence. They test the controls built around it, and those controls are the product.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ask</th><th>A good answer</th><th>A walk-away answer</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1. "Show me the eval set."</strong></td><td>Your firm's documents and edge cases, scored before and after the last model change</td><td>A public benchmark</td></tr>
+              <tr><td><strong>2. "What happens when it's wrong, and who notices?"</strong></td><td>Names a check, an alert, and a human</td><td>"The user will notice"</td></tr>
+              <tr><td><strong>3. "Can I replay a decision from the logs?"</strong></td><td>A query</td><td>A tour of a chat history</td></tr>
+              <tr><td><strong>4. "What can it never do, and where is that enforced?"</strong></td><td>A system-layer control: a scoped credential, a blocked tool</td><td>A line in the prompt</td></tr>
+              <tr><td><strong>5. "What did your last failed pilot teach you?"</strong></td><td>A specific failure and the fix it led to</td><td>"We haven't had one." A vendor with no failed pilots has no pilots</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><strong>The honesty test:</strong> if a vendor or an internal team can't show you the eval set, the audit trail, and the kill switch, they haven't built an agent. They've built a demo. Thank them, and keep your money.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-14">
+      <div class="slide-inner">
+        <p class="eyebrow">14 &middot; Recap</p>
+        <h2 class="display">Takeaways</h2>
+        <ol class="agenda">
+          <li><span class="idx">1</span><span><span class="t">Start where errors are loud and cheap.</span><span class="d">Agents earn their keep in lanes with a ground truth to check against: ledgers, registries, contracts.</span></span></li>
+          <li><span class="idx">2</span><span><span class="t">Fluency is not evidence.</span><span class="d">Judge an agent like a junior analyst: by tie-outs, citations, and caught errors, not by how confident it sounds.</span></span></li>
+          <li><span class="idx">3</span><span><span class="t">Put the controls in the system, not the prompt.</span><span class="d">Scoped credentials, gated writes, a kill switch someone has actually rehearsed.</span></span></li>
+          <li><span class="idx">4</span><span><span class="t">No log, no launch.</span><span class="d">If you can't replay a decision, you can't defend it. Build the trail first and autonomy second.</span></span></li>
+          <li><span class="idx">5</span><span><span class="t">Automate the assembly, never the accountability.</span><span class="d">Every agent needs a one-page boundary and a human who owns the outcome.</span></span></li>
+        </ol>
+        <h3>What to do Monday morning</h3>
+        <ul class="checklist">
+          <li><strong>Pick one pilot</strong> and write its approval boundary on a single page before anyone writes code.</li>
+          <li><strong>Ask for the eval set</strong> on every agent already running in your firm, including the ones nobody remembers approving.</li>
+          <li><strong>Find the kill switch</strong> for each of them. If there isn't one, that's Monday's work, not next quarter's.</li>
+          <li><strong>Keep the demo honest.</strong> Reward the pilot that fails with good data.</li>
+        </ul>
+        <p class="lede muted">The firms that win here won't be the ones that moved fastest. They'll be the ones whose agents can show their work.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.rail-list a'));
+    var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+    var topbarActive = document.getElementById('topbar-active');
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var idx = sections.indexOf(entry.target);
+        if (idx === -1) return;
+        links.forEach(function (a) { a.classList.remove('active'); });
+        links[idx].classList.add('active');
+        if (topbarActive) topbarActive.textContent = links[idx].querySelector('.n').textContent + ' · ' + links[idx].querySelector('span:last-child').textContent;
+      });
+    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+
+    sections.forEach(function (s) { if (s) io.observe(s); });
+  })();
+</script>
+
+</body></html>

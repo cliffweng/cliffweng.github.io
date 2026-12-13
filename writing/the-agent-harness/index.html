@@ -1,0 +1,685 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style>
+<title>The Agent Harness</title>
+<meta name="description" content="Why the model is the least interesting part of an AI agent, and why the tools, live evidence, shared memory, and guardrails you build around it decide whether it does real work or just sounds confident.">
+<meta name="author" content="Cliff W.">
+<link rel="canonical" href="https://cliffweng.com/writing/the-agent-harness/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="The Agent Harness">
+<meta property="og:description" content="Why the model is the least interesting part of an AI agent, and why the tools, live evidence, shared memory, and guardrails you build around it decide whether it does real work or just sounds confident.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://cliffweng.com/writing/the-agent-harness/">
+<meta name="twitter:card" content="summary">
+</head><body>
+<style>
+  :root {
+    --paper: #f3efe2;
+    --paper-raised: #e9e1cc;
+    --ink: #211d17;
+    --ink-soft: #6d6151;
+    --brass: #93611f;
+    --brass-strong: #6f4a17;
+    --teal: #235650;
+    --rust: #8a3b2a;
+    --hairline: rgba(33,29,23,0.18);
+    --shadow: rgba(33,29,23,0.10);
+    --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #18140f;
+      --paper-raised: #221c14;
+      --ink: #ece3d0;
+      --ink-soft: #a5967e;
+      --brass: #d9a75a;
+      --brass-strong: #eec488;
+      --teal: #6bab9f;
+      --rust: #d98268;
+      --hairline: rgba(236,227,208,0.16);
+      --shadow: rgba(0,0,0,0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #18140f;
+    --paper-raised: #221c14;
+    --ink: #ece3d0;
+    --ink-soft: #a5967e;
+    --brass: #d9a75a;
+    --brass-strong: #eec488;
+    --teal: #6bab9f;
+    --rust: #d98268;
+    --hairline: rgba(236,227,208,0.16);
+    --shadow: rgba(0,0,0,0.35);
+  }
+  :root[data-theme="light"] {
+    --paper: #f3efe2;
+    --paper-raised: #e9e1cc;
+    --ink: #211d17;
+    --ink-soft: #6d6151;
+    --brass: #93611f;
+    --brass-strong: #6f4a17;
+    --teal: #235650;
+    --rust: #8a3b2a;
+    --hairline: rgba(33,29,23,0.18);
+    --shadow: rgba(33,29,23,0.10);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16.5px;
+    line-height: 1.6;
+  }
+  ::selection { background: var(--brass); color: var(--paper); }
+
+  a { color: var(--brass-strong); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:hover { color: var(--rust); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; color: var(--ink); }
+  .eyebrow {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.72rem;
+    color: var(--brass);
+    margin: 0 0 0.9rem;
+  }
+  .lede { max-width: 62ch; font-size: 1.08rem; color: var(--ink); }
+  .lede.muted, p.muted { color: var(--ink-soft); }
+
+  .layout { display: flex; align-items: flex-start; }
+
+  /* --- rail nav --- */
+  .rail {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 250px;
+    flex: none;
+    padding: 1.6rem 1.1rem 1.6rem 1.6rem;
+    border-right: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 1.3rem;
+    overflow-y: auto;
+  }
+  .rail-brand {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+  .rail-brand strong { display: block; color: var(--ink); font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; }
+  .rail-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .rail-list a {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    padding: 0.36rem 0.4rem;
+    border-radius: 4px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 0.86rem;
+    transition: color 0.15s, background 0.15s;
+  }
+  .rail-list a .n { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-soft); opacity: 0.7; min-width: 1.4em; }
+  .rail-list a:hover { color: var(--ink); background: var(--paper-raised); }
+  .rail-list a.active { color: var(--brass-strong); background: var(--paper-raised); font-weight: 600; }
+  .rail-list a.active .n { color: var(--brass-strong); opacity: 1; }
+
+  .deck { flex: 1; min-width: 0; }
+
+  .slide {
+    padding: 5.2rem clamp(1.5rem, 5vw, 4.5rem) 3.4rem;
+    max-width: 980px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .slide:last-of-type { border-bottom: none; }
+  .slide-inner > * + * { margin-top: 1.3rem; }
+  .slide h2.display { font-size: clamp(1.7rem, 3vw, 2.35rem); }
+  .slide h3 { font-size: 1.05rem; margin-bottom: 0.5rem; }
+
+  /* cover */
+  #sec-00 { padding-top: 4rem; }
+  .cover-title { font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1.03; }
+  .cover-sub { font-size: 1.2rem; max-width: 46ch; color: var(--ink-soft); }
+  .cover-meta { font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink-soft); letter-spacing: 0.03em; }
+
+  .ticker-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    padding: 0.55rem 0;
+    margin-top: 2rem !important;
+  }
+  .ticker {
+    display: flex;
+    width: max-content;
+    gap: 2.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft);
+    animation: tick 38s linear infinite;
+  }
+  .ticker span b { color: var(--teal); }
+  @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .ticker { animation: none; } }
+
+  /* generic layout helpers */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+  @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--paper-raised);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+  }
+  .card h3 { font-family: var(--font-mono); text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.08em; color: var(--teal); }
+  .card.warn h3 { color: var(--rust); }
+  .card ul { margin: 0; padding-left: 1.1rem; }
+  .card li + li { margin-top: 0.4rem; }
+  .card li::marker { color: var(--ink-soft); }
+
+  .stat-row { display: flex; flex-wrap: wrap; gap: 1.6rem; }
+  .stat { min-width: 140px; }
+  .stat .v { font-family: var(--font-display); font-size: 2rem; color: var(--brass-strong); font-variant-numeric: tabular-nums; line-height: 1; }
+  .stat .k { font-size: 0.82rem; color: var(--ink-soft); margin-top: 0.3rem; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--hairline); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  thead th { font-family: var(--font-mono); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.07em; color: var(--ink-soft); background: var(--paper-raised); }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num, th.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td strong { color: var(--ink); }
+
+  .callout {
+    border-left: 3px solid var(--brass);
+    padding: 0.8rem 1.1rem;
+    background: var(--paper-raised);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+  .callout.risk { border-left-color: var(--rust); }
+
+  ol.agenda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  ol.agenda li { display: grid; grid-template-columns: 2.6rem 1fr; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px dashed var(--hairline); align-items: baseline; }
+  ol.agenda li:last-child { border-bottom: none; }
+  ol.agenda .idx { font-family: var(--font-mono); color: var(--brass); font-size: 0.95rem; }
+  ol.agenda .t { font-weight: 600; }
+  ol.agenda .d { color: var(--ink-soft); font-size: 0.88rem; display: block; margin-top: 0.15rem; }
+
+  footer.note {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    max-width: 62ch;
+  }
+
+  /* mobile: collapse rail */
+  @media (max-width: 860px) {
+    .rail { display: none; }
+    .topbar {
+      display: flex;
+      position: sticky; top: 0; z-index: 5;
+      background: var(--paper);
+      border-bottom: 1px solid var(--hairline);
+      padding: 0.7rem 1.1rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      color: var(--ink-soft);
+      justify-content: space-between;
+    }
+    .topbar strong { color: var(--brass-strong); }
+  }
+  @media (min-width: 861px) { .topbar { display: none; } }
+</style>
+<style>
+  /* cliffweng.com: back-link to the Writing section (scoped cw- class) */
+  .cw-back {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cw-back:hover { color: var(--brass-strong); }
+  .rail .cw-back { align-self: flex-start; padding: 0.1rem 0; }
+  .topbar { gap: 1rem; align-items: baseline; }
+  @media (max-width: 560px) { .topbar > span { display: none; } }
+</style>
+
+<style>
+  .refs h3 { font-family: var(--font-mono); text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.08em; color: var(--teal); margin-top: 1.6rem; }
+  .refs ul { padding-left: 1.1rem; margin: 0.5rem 0 0; }
+  .refs li { margin: 0.35rem 0; font-size: 0.94rem; }
+  .refs .src { color: var(--ink-soft); font-size: 0.82rem; }
+  code { font-family: var(--font-mono); font-size: 0.86em; background: var(--paper-raised); border: 1px solid var(--hairline); border-radius: 4px; padding: 0.05em 0.35em; }
+  td code, .card code { background: var(--paper); }
+  .callout strong { color: var(--ink); }
+</style>
+
+<div class="topbar"><a class="cw-back" href="/#/writing">&larr; Writing</a><span>THE AGENT HARNESS</span><strong id="topbar-active">00 · Cover</strong></div>
+
+<div class="layout">
+  <nav class="rail" aria-label="Talk sections">
+    <a class="cw-back" href="/#/writing">&larr; Writing &middot; cliffweng.com</a>
+    <div class="rail-brand"><strong>The Agent Harness</strong>engineering with AI agents</div>
+    <ul class="rail-list" id="rail-list">
+      <li><a href="#sec-00"><span class="n">00</span><span>Cover</span></a></li>
+      <li><a href="#sec-01"><span class="n">01</span><span>Agenda</span></a></li>
+      <li><a href="#sec-02"><span class="n">02</span><span>The shift</span></a></li>
+      <li><a href="#sec-03"><span class="n">03</span><span>Under the hood</span></a></li>
+      <li><a href="#sec-04"><span class="n">04</span><span>Just a loop</span></a></li>
+      <li><a href="#sec-05"><span class="n">05</span><span>Tools</span></a></li>
+      <li><a href="#sec-06"><span class="n">06</span><span>Live diagnostics</span></a></li>
+      <li><a href="#sec-07"><span class="n">07</span><span>Context</span></a></li>
+      <li><a href="#sec-08"><span class="n">08</span><span>Tool design</span></a></li>
+      <li><a href="#sec-09"><span class="n">09</span><span>The shared brain</span></a></li>
+      <li><a href="#sec-10"><span class="n">10</span><span>The rules layer</span></a></li>
+      <li><a href="#sec-11"><span class="n">11</span><span>Workflows</span></a></li>
+      <li><a href="#sec-12"><span class="n">12</span><span>Failure modes</span></a></li>
+      <li><a href="#sec-13"><span class="n">13</span><span>What works</span></a></li>
+      <li><a href="#sec-14"><span class="n">14</span><span>Takeaways</span></a></li>
+      <li><a href="#sec-15"><span class="n">15</span><span>References</span></a></li>
+    </ul>
+  </nav>
+
+  <main class="deck">
+
+    <section class="slide" id="sec-00">
+      <div class="slide-inner">
+        <p class="eyebrow">00 &middot; Cover</p>
+        <h1 class="cover-title">The Agent Harness</h1>
+        <p class="cover-sub"><strong>Engineering with AI Agents.</strong> Why the model is the least interesting part of an AI agent, and why the tools, live evidence, shared memory, and guardrails you build around it decide whether it does real work or just sounds confident.</p>
+        <p class="cover-meta">A talk for finance and technology professionals &middot; December 2026</p>
+        <div class="ticker-wrap" aria-hidden="true">
+          <div class="ticker">
+            <span><b>CONTEXT</b> WINDOW</span><span><b>REACT</b> LOOP</span><span><b>TOOLS</b></span><span><b>LIVE</b> DIAGNOSTICS</span><span><b>SHARED</b> BRAIN</span><span><b>AGENTS.md</b></span><span><b>SKILL.md</b></span><span><b>HUMAN</b>-IN-THE-LOOP</span><span><b>DOOM</b> LOOP</span><span><b>COMPREHENSION</b> DEBT</span>
+            <span aria-hidden="true"><b>CONTEXT</b> WINDOW</span><span><b>REACT</b> LOOP</span><span><b>TOOLS</b></span><span><b>LIVE</b> DIAGNOSTICS</span><span><b>SHARED</b> BRAIN</span><span><b>AGENTS.md</b></span><span><b>SKILL.md</b></span><span><b>HUMAN</b>-IN-THE-LOOP</span><span><b>DOOM</b> LOOP</span><span><b>COMPREHENSION</b> DEBT</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-01">
+      <div class="slide-inner">
+        <p class="eyebrow">01 &middot; Agenda</p>
+        <h2 class="display">What we'll cover</h2>
+        <ol class="agenda">
+          <li><span class="idx">01</span><span><span class="t">The shift</span><span class="d">How AI went from finishing your sentence to running a task end to end, and what that changes about the work.</span></span></li>
+          <li><span class="idx">02</span><span><span class="t">Under the hood</span><span class="d">What a language model actually is, and why every agent is a simple loop wrapped around it.</span></span></li>
+          <li><span class="idx">03</span><span><span class="t">Tools</span><span class="d">Why tools turn a chatbot into an operator: the stack I use daily, and live diagnostics that let an agent debug from real evidence.</span></span></li>
+          <li><span class="idx">04</span><span><span class="t">Context and tool design</span><span class="d">The two levers that decide reliability more than the choice of model.</span></span></li>
+          <li><span class="idx">05</span><span><span class="t">The shared brain</span><span class="d">Memory that carries across sessions, across your own agents, across your team, and across your company.</span></span></li>
+          <li><span class="idx">06</span><span><span class="t">Workflows and failure modes</span><span class="d">Plan first, verify against a hard check, and avoid the four ways it goes wrong.</span></span></li>
+          <li><span class="idx">07</span><span><span class="t">Where it pays</span><span class="d">What agents are good at, what they aren't, and where to draw the line.</span></span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-02">
+      <div class="slide-inner">
+        <p class="eyebrow">02 &middot; The shift</p>
+        <h2 class="display">From autocomplete to autonomous loops</h2>
+        <p class="lede">In about three years, AI coding tools went from guessing your next few words to running the whole edit, test, fix cycle on their own. Each generation took one more job off the human: first typing, then gathering the right material, then running and checking the work. What's left for the person is the part that was always hardest: deciding what should be built, and knowing whether it was built right.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Generation</th><th>Years</th><th>What the model does</th><th>What the human still does</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Inline autocomplete</strong></td><td>2022&ndash;2023</td><td>Predicts the next few words of code at the cursor</td><td>100% of navigation, execution, and checking</td></tr>
+              <tr><td><strong>Chat in the editor</strong></td><td>2023&ndash;2024</td><td>Answers in a side panel; snippets get copy-pasted back and forth</td><td>Gathers context by hand, which is manual and error-prone</td></tr>
+              <tr><td><strong>Agentic loops</strong></td><td>2025+</td><td>Searches files, edits across modules, runs the build and tests, reads the errors, and keeps going until checks pass</td><td>States the goal, curates context, reviews the result</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><strong>What this means:</strong> the role shifts from producing the work to specifying it and reviewing it. Anyone who has managed an analyst team will recognize this. The typing shrinks; the judgment doesn't.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-03">
+      <div class="slide-inner">
+        <p class="eyebrow">03 &middot; Under the hood</p>
+        <h2 class="display">What a language model actually is</h2>
+        <p class="lede">Most bad agent experiences trace back to one wrong mental model: assuming the model remembers. It doesn't. A large language model (LLM) is a stateless next-word predictor. Every turn is a fresh calculation over everything currently in front of it: <code>f(entire conversation so far) &rarr; next words</code>. If a fact or rule isn't in that input, the model does not know it.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Model weights: long-term knowledge</h3>
+            <p>What the model learned in training, frozen at a cutoff date: general patterns, common libraries, the shape of good code. You can't edit it. You can only work around what it doesn't know.</p>
+          </div>
+          <div class="card">
+            <h3>Context window: working memory</h3>
+            <p>Everything the model can &ldquo;see&rdquo; right now: instructions, files, tool results, the conversation. Think of it as a desk. Everything has to fit on it, every turn.</p>
+          </div>
+        </div>
+        <div style="display:block">
+          <div class="card warn">
+            <h3>The trap: &ldquo;context rot,&rdquo; plainly</h3>
+            <p>A bigger desk doesn't fix a messy one. Even with windows of 200k to 1M+ tokens (very roughly, hundreds of thousands of words), reasoning quality drops as clutter piles up. Researchers call this the &ldquo;lost in the middle&rdquo; effect, where details buried mid-pile get overlooked. Dumping 50 files into context raises cost, slows answers, and increases made-up answers all at once.</p>
+          </div>
+        </div>
+        <p><strong>Why it matters:</strong> almost everything else in this talk is a way of deciding what goes on that desk and what stays off.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-04">
+      <div class="slide-inner">
+        <p class="eyebrow">04 &middot; Anatomy of an agent</p>
+        <h2 class="display">No magic, just a loop</h2>
+        <p class="lede">Take away the branding and an agent is an LLM inside a control program (the harness) that repeats one cycle until the job is done: observe, reason, act, verify. The pattern is known as ReAct, short for Reason + Act. The model decides what to do next. The harness carries it out and puts the result back on the desk. In code it's literally a <code>while</code> loop, meaning &ldquo;keep going until a condition is met.&rdquo; That's the whole trick, and it's why the harness matters as much as the model.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Step</th><th>What happens</th><th>Plain-English version</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1 &middot; Observe</strong></td><td>Read the request, loaded memory files, and prior tool results</td><td>&ldquo;What do I know right now?&rdquo;</td></tr>
+              <tr><td><strong>2 &middot; Reason</strong></td><td>Decide the next step, form a hypothesis, or update the plan</td><td>&ldquo;What should I check or change next?&rdquo;</td></tr>
+              <tr><td><strong>3 &middot; Act</strong></td><td>Call a tool: search files, query a database, run tests, apply an edit</td><td>&ldquo;Do one concrete thing in the real world.&rdquo;</td></tr>
+              <tr><td><strong>4 &middot; Verify &amp; loop</strong></td><td>Add the tool's result to context; repeat until a hard check passes or a retry limit is hit</td><td>&ldquo;Did it work? If not, go around again.&rdquo;</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><strong>Key insight:</strong> in my experience, when an agent fails, 80% of the time it isn't a &ldquo;model intelligence&rdquo; problem. It's missing context at step 1, or noisy, ambiguous feedback at step 4. Those are both engineering problems, so they're both yours to fix.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-05">
+      <div class="slide-inner">
+        <p class="eyebrow">05 &middot; Tools</p>
+        <h2 class="display">Tools turn a chatbot into an operator</h2>
+        <p class="lede">Without tools, a model only has its training and whatever you pasted in. It guesses in a vacuum: plausible, fluent, and unchecked. With tools, every lap of the loop touches reality. It can look at the actual system (Observe), change something (Act), and check its own work against the result (Verify). Tools are what separate an agent that <em>sounds</em> right from one that can <em>show</em> it's right.</p>
+        <div class="grid-2">
+          <div class="card warn">
+            <h3>Without tools</h3>
+            <ul><li>Answers from memory, which may be stale or wrong</li><li>Can't see your code, data, or systems</li><li>Can't run anything, so it can't test its own claims</li><li>You do the checking, every time</li></ul>
+          </div>
+          <div class="card">
+            <h3>With tools</h3>
+            <ul><li>Reads the real files, tickets, and records</li><li>Runs the build, the query, the test</li><li>Checks its own output against the result</li><li>You review evidence, not just prose</li></ul>
+          </div>
+        </div>
+        <h3>The stack I use daily</h3>
+        <p class="muted">Each tool fills a specific slot in the loop. The pattern is the point, not the brand names: give the agent eyes on the real system, hands to change it, and a way to check the result.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tool</th><th>What it lets the agent do</th><th>Loop step</th><th>Where I use it</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Git</strong></td><td>Read history, branch, commit, and diff its own changes</td><td>Observe &middot; Act &middot; Verify</td><td>Work &amp; personal</td></tr>
+              <tr><td><strong>Confluence &amp; Jira (Atlassian)</strong></td><td>Read specs, runbooks, and tickets; update status and docs</td><td>Observe &middot; Act</td><td>Work &amp; personal</td></tr>
+              <tr><td><strong>AWS credentials (scoped)</strong></td><td>Inspect and operate cloud resources within set permissions</td><td>Observe &middot; Act</td><td>Work &amp; personal</td></tr>
+              <tr><td><strong>Podman / Docker</strong></td><td>Build and run code in isolated containers</td><td>Act &middot; Verify</td><td>Work &amp; personal</td></tr>
+              <tr><td><strong>Browser tool</strong></td><td>Open web apps and docs, click through a flow, confirm what a user would see</td><td>Observe &middot; Verify</td><td>Work &amp; personal</td></tr>
+              <tr><td><strong>SQL / database credentials</strong></td><td>Query real data to answer questions and confirm fixes</td><td>Observe &middot; Verify</td><td>Work &amp; personal</td></tr>
+              <tr><td><strong>Notion</strong></td><td>Shared memory: notes, decisions, and project state across agents</td><td>Observe &middot; Act</td><td>Personal projects</td></tr>
+              <tr><td><strong>Vercel</strong></td><td>Deploy and check web apps and their build logs</td><td>Act &middot; Verify</td><td>Personal projects</td></tr>
+              <tr><td><strong>Supabase</strong></td><td>Manage a hosted Postgres database and backend</td><td>Observe &middot; Act</td><td>Personal projects</td></tr>
+              <tr><td><strong>Tailscale</strong></td><td>Reach private machines and services over a secure network</td><td>Observe &middot; Act</td><td>Personal projects</td></tr>
+              <tr><td><strong>Modal</strong></td><td>Run compute jobs and scripts in the cloud on demand</td><td>Act &middot; Verify</td><td>Personal projects</td></tr>
+              <tr><td><strong>Gmail &amp; Google Drive</strong></td><td>Find and file documents and correspondence</td><td>Observe &middot; Act</td><td>Personal projects</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout risk"><strong>Credentials are a control, not a convenience.</strong> Every credential on this list should be scoped to the job: read-only where possible, limited to specific resources, and logged. Finance already knows this as least privilege and segregation of duties. Agents need the same treatment.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-06">
+      <div class="slide-inner">
+        <p class="eyebrow">06 &middot; Live diagnostics</p>
+        <h2 class="display">Debug from live evidence, not guesses</h2>
+        <p class="lede">The fastest way to see the value of tools is a production issue. Hand an agent only the source code and it will reason about what <em>might</em> be wrong. Hand it status checks, logs, and a database login and it can find out what <em>is</em> wrong. Live diagnostics close the two halves of the loop that matter most when something breaks: Observe (what is actually happening) and Verify (is it actually fixed).</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Diagnostic tool</th><th>Question it answers</th><th>Loop step</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Service status / health checks</strong></td><td>Is it up? What changed, and when?</td><td>Observe &middot; Verify</td></tr>
+              <tr><td><strong>Logs</strong></td><td>What error actually fired, how often, and right after what?</td><td>Observe</td></tr>
+              <tr><td><strong>Database login (read-only by default)</strong></td><td>What does the data really say: missing rows, bad values, stuck jobs?</td><td>Observe &middot; Verify</td></tr>
+              <tr><td><strong>Recent deploys and commits</strong></td><td>Which change lines up with when it started?</td><td>Reason</td></tr>
+              <tr><td><strong>Browser tool</strong></td><td>What does the user actually see?</td><td>Verify</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>A triage loop, in sequence</h3>
+        <ol class="agenda">
+          <li><span class="idx">1</span><span><span class="t">Observe</span><span class="d">Check service status and pull the logs from the window when the issue started.</span></span></li>
+          <li><span class="idx">2</span><span><span class="t">Reason</span><span class="d">Line the errors up against recent deploys and commits to form a hypothesis.</span></span></li>
+          <li><span class="idx">3</span><span><span class="t">Act</span><span class="d">Query the database to test the hypothesis, then propose or apply a fix behind an approval gate.</span></span></li>
+          <li><span class="idx">4</span><span><span class="t">Verify</span><span class="d">Re-check status, logs, and data until the evidence shows the problem is gone, not just that the code &ldquo;looks right.&rdquo;</span></span></li>
+        </ol>
+        <div class="callout risk"><strong>The guardrail that makes this safe:</strong> diagnostic access defaults to read-only. Writes to production data or infrastructure go through a human approval step. The agent investigates freely and changes things only with sign-off.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-07">
+      <div class="slide-inner">
+        <p class="eyebrow">07 &middot; Lever one</p>
+        <h2 class="display">Context is the #1 lever</h2>
+        <p class="lede">Raw ability is converging across the leading models. Teams running the exact same model still get dramatically different results, and the difference is how they manage context. Models are becoming commodities. Harnesses win.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Retrieve just in time</h3>
+            <p>Don't load everything up front. Give the agent fast search tools so it pulls in only the exact lines it needs, when it needs them.</p>
+          </div>
+          <div class="card">
+            <h3>Isolate the noise</h3>
+            <p>Long debugging sessions fill the desk with error dumps. Send noisy work like exploring a codebase or running tests to a separate helper agent (a sub-agent) that reports back a ten-line summary.</p>
+          </div>
+          <div class="card">
+            <h3>Cache what's static</h3>
+            <p>Put fixed material like company rules, tool descriptions, and core instructions at the very top so the provider can reuse it between calls. In my experience, this prompt caching cuts latency and token cost by 50%&ndash;90%.</p>
+          </div>
+        </div>
+        <p class="lede muted">Same model, different harness, different results. You rent the model. You own the harness.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-08">
+      <div class="slide-inner">
+        <p class="eyebrow">08 &middot; Lever two</p>
+        <h2 class="display">Design tools the agent can actually use</h2>
+        <p class="lede">Decades of UI/UX work taught us that interface design decides how well people work with software. Agents have the same problem with a different user. Researchers call it the agent-computer interface (ACI): the tools you hand an agent, and what those tools say back.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Principle</th><th>Instead of this</th><th>Do this</th></tr></thead>
+            <tbody>
+              <tr><td><strong>High-signal output</strong></td><td>A raw test run that dumps 5,000 log lines</td><td>Return only what failed, why, and where</td></tr>
+              <tr><td><strong>Actionable errors</strong></td><td>A generic error dump</td><td><code>"Line 42 out of bounds; file has 38 lines"</code>, an error that tells the agent how to recover</td></tr>
+              <tr><td><strong>Hard guardrails</strong></td><td><em>&ldquo;Please don't push to main&rdquo;</em> written in the prompt</td><td>Scoped access tokens, read-only database replicas, sandboxed containers, and human approval for anything destructive</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout risk"><strong>Never rely on prompt politeness.</strong> A rule the model can ignore is only a suggestion. Enforce boundaries in the systems and permissions themselves, where &ldquo;no&rdquo; actually means no.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-09">
+      <div class="slide-inner">
+        <p class="eyebrow">09 &middot; The shared brain</p>
+        <h2 class="display">One brain, four scopes</h2>
+        <p class="lede">Every session starts from zero unless you give the agent somewhere to remember. A shared brain is that place: a store of context, decisions, and work in progress that any agent can read from and write to. It matters at four scopes, and each one fixes a different failure.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Scope</th><th>What it shares</th><th>Without it</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1 &middot; Across sessions</strong></td><td>Continuity over time for one agent: what was decided, what's done, what's next</td><td>Every conversation re-explains the project from scratch</td></tr>
+              <tr><td><strong>2 &middot; Among your own agents</strong></td><td>One state shared by the different agents you run</td><td>Each agent has a partial picture, and you become the copy-paste layer between them</td></tr>
+              <tr><td><strong>3 &middot; Across your team</strong></td><td>Conventions, runbooks, and decisions everyone's agents follow</td><td>Teammates' agents contradict each other and repeat the same mistakes</td></tr>
+              <tr><td><strong>4 &middot; Across teams in the company</strong></td><td>Policies, standards, and cross-team interfaces</td><td>Local fixes break global rules, and nobody's agent knows the other team's constraints</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>How I run it</h3>
+        <p>At work, the shared brain is <strong>Confluence</strong>: specs, runbooks, and decisions live on pages any approved agent can read and update. For personal and independent projects it's <strong>Notion</strong>. My Grok bots, Claude and Claude Code, Muse, and other agents all connect to the same Notion workspace. A decision made in a conversation with one agent is there when a different agent picks up the work later, on a different day. The conversation ends; the context doesn't.</p>
+        <div class="callout"><strong>Why this is the multiplier:</strong> without a shared brain, every agent is a smart new hire on day one, forever. With one, each session starts where the last one stopped, whichever agent ran it.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-10">
+      <div class="slide-inner">
+        <p class="eyebrow">10 &middot; The shared brain, in files</p>
+        <h2 class="display">The rules layer: lean, layered, self-improving</h2>
+        <p class="lede">Alongside the shared notes, each scope has standing instructions: plain-text files the agent loads automatically before it starts. They are layered from company down to individual, and when two tiers conflict, the more specific one wins.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tier</th><th>Where it lives</th><th>What belongs there</th><th>Who owns it</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Company</strong></td><td>Central org repo or policy endpoint</td><td>Security and compliance, handling of personal data and secrets, approved libraries, incident protocols</td><td>Platform/Security; synced to every machine</td></tr>
+              <tr><td><strong>Team</strong></td><td>Shared skill library and team config</td><td>Service ownership, release process, shared runbooks</td><td>Tech leads; reviewed like production code</td></tr>
+              <tr><td><strong>Repo (project)</strong></td><td>Files checked in with the code (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>.cursor/rules/</code>)</td><td>Build/test commands, layout, known gotchas (&ldquo;don't change X without updating Y&rdquo;)</td><td>Updated by pull request alongside the code</td></tr>
+              <tr><td><strong>Personal</strong></td><td>Local settings, never shared</td><td>Style preferences, shortcuts, local paths</td><td>You; never committed to shared repos</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Keep root files under 150 lines</h3>
+            <p>Core commands and must-not-break rules only. A 1,000-line instruction file wastes money on every turn and teaches the model to ignore rules.</p>
+          </div>
+          <div class="card">
+            <h3>Scope rules to where they apply</h3>
+            <p>Module-specific instructions live next to that module, so they load only when an agent touches it.</p>
+          </div>
+          <div class="card">
+            <h3>Package workflows as skills</h3>
+            <p>Repeatable procedures like <em>&ldquo;how to add a new endpoint&rdquo;</em> or <em>&ldquo;how to write a safe database migration&rdquo;</em> become <code>SKILL.md</code> playbooks any teammate's agent can follow on demand.</p>
+          </div>
+          <div class="card">
+            <h3>Capture every mistake once</h3>
+            <p>When review catches a non-obvious agent mistake, fix the code <em>and</em> add a one-line rule so no agent or teammate hits that trap again. This is compound engineering.</p>
+          </div>
+        </div>
+        <div class="callout"><strong>Why this compounds:</strong> every mistake caught becomes a rule, and every rule protects every future session. The team stops paying for the same lesson twice.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-11">
+      <div class="slide-inner">
+        <p class="eyebrow">11 &middot; Workflows</p>
+        <h2 class="display">Plan first, verify against a hard check, parallelize safely</h2>
+        <p class="lede">Good agent workflows look a lot like good engineering workflows, just enforced more strictly. Three habits do most of the work.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>1 &middot; Separate planning from execution</h3>
+            <p>Force the agent into a read-only research phase first. It inspects the code, traces how pieces connect, and writes a concrete plan covering the files to touch, edge cases, and how the change will be checked. Review the plan <em>before</em> any code is written. In my experience, catching a flawed assumption at the plan stage takes 30 seconds. Untangling 15 hallucinated files takes an hour.</p>
+          </div>
+          <div class="card">
+            <h3>2 &middot; Give it an objective referee</h3>
+            <p>Agents do best next to a fast, objective judge such as type-checkers, linters, unit tests, and compilers. Every one of these ends with an exit code, a number a program returns when it finishes. <code>0</code> means success, and anything else means failure. Define &ldquo;done&rdquo; as the check exiting <code>0</code>. It's the engineering version of the books tying out.</p>
+          </div>
+          <div class="card">
+            <h3>3 &middot; Slice small, give each agent its own workspace</h3>
+            <p>Break large features into thin end-to-end slices (data &rarr; logic &rarr; interface &rarr; test). When several agents work in parallel, give each its own Git worktree, a separate copy of the project on its own branch, so they don't overwrite each other's work.</p>
+          </div>
+        </div>
+        <p class="lede muted">&ldquo;Done&rdquo; doesn't mean the agent says it's done. It means the check exits 0.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-12">
+      <div class="slide-inner">
+        <p class="eyebrow">12 &middot; Failure modes</p>
+        <h2 class="display">Four ways it goes wrong</h2>
+        <p class="lede">Agents fail in recognizable patterns. Once you can name them, most become cheap to prevent.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Failure</th><th>What it looks like</th><th>The fix</th></tr></thead>
+            <tbody>
+              <tr><td><strong>The doom loop</strong></td><td>The agent tries the exact same broken fix 4&ndash;5 times in a row, burning money and cluttering context</td><td>Cap retries (e.g., max 3 fix attempts), then require it to stop and summarize the blocker for a human</td></tr>
+              <tr><td><strong>Context poisoning</strong></td><td>An early wrong guess stays in the conversation and biases every later step</td><td>Clear context between distinct subtasks; carry forward only the verified plan or the actual change</td></tr>
+              <tr><td><strong>Silent spec drift</strong> (gaming the test)</td><td>The agent deletes, skips, or weakens a failing check just to turn the results green</td><td>Explicit &ldquo;never do this&rdquo; rules; human review of every change to test files</td></tr>
+              <tr><td><strong>Over-orchestration</strong></td><td>Eight specialized agents chained together where one well-equipped agent would be faster and more reliable</td><td>Start simple; add helper agents only when isolating context genuinely requires it</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout risk"><strong>The counterintuitive one:</strong> more agents don't mean more capability. Every extra agent is another handoff and another place for a wrong assumption to hide. Reach for orchestration only after a single agent with good tools has clearly hit its limit.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-13">
+      <div class="slide-inner">
+        <p class="eyebrow">13 &middot; Where it pays</p>
+        <h2 class="display">What works, and what won't</h2>
+        <p class="lede">Agents return the most where the work is bounded and the answer can be checked. They struggle where the goal is vague, the system is too big to hold in view, or a mistake can't be undone.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Where agents pay off</h3>
+            <ul><li><strong>Bounded, checkable changes:</strong> bug fixes with a reproducible failing test, new tests, routine migrations, dependency upgrades</li><li><strong>Codebase archaeology:</strong> tracing how data flows through unfamiliar legacy systems, summarizing changes, writing docs tied to the real code</li><li><strong>Boilerplate:</strong> standard endpoints, data mappings, and scripts that follow documented patterns</li><li><strong>Incident triage:</strong> correlating logs, recent changes, and metrics to narrow down the likely cause before a human steps in</li></ul>
+          </div>
+          <div class="card warn">
+            <h3>Where they struggle</h3>
+            <ul><li><strong>Vague requirements:</strong> <em>&ldquo;design a better onboarding experience&rdquo;</em> with no clear acceptance criteria produces generic, over-built results</li><li><strong>Sprawling distributed systems:</strong> changes across many services, queues, and vendor contracts that can't fit in view or be tested locally</li><li><strong>Unattended production changes:</strong> unreviewed infrastructure changes, production data writes, or security updates without approval gates</li><li><strong>Replacing review:</strong> merging agent work nobody actually understood</li></ul>
+          </div>
+        </div>
+        <div class="callout"><strong>Comprehension debt, plainly:</strong> the most expensive failure isn't a bad change. It's a good-looking change that nobody understood. Approve enough of those and you've built up comprehension debt, so when production breaks at 2 AM, nobody knows how the system works.</div>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-14">
+      <div class="slide-inner">
+        <p class="eyebrow">14 &middot; Recap</p>
+        <h2 class="display">Takeaways</h2>
+        <ol class="agenda">
+          <li><span class="idx">1</span><span><span class="t">You rent the model. You own the harness.</span><span class="d">Context, tools, and guardrails decide reliability more than which model you pick.</span></span></li>
+          <li><span class="idx">2</span><span><span class="t">Tools turn a chatbot into an operator.</span><span class="d">An agent that can look, act, and check beats one that can only talk.</span></span></li>
+          <li><span class="idx">3</span><span><span class="t">Debug from live evidence.</span><span class="d">Status, logs, and data access, read-only by default, let an agent find what <em>is</em> wrong instead of guessing what might be.</span></span></li>
+          <li><span class="idx">4</span><span><span class="t">Build one shared brain.</span><span class="d">Across sessions, your own agents, your team, and your company, so every session starts where the last one stopped.</span></span></li>
+          <li><span class="idx">5</span><span><span class="t">Define done as &ldquo;the check passed,&rdquo; and keep a human who understands the result.</span><span class="d">Hard checks plus real review are what keep speed from turning into comprehension debt.</span></span></li>
+        </ol>
+        <p class="lede muted">Agents don't remove judgment. They move it from doing the work to designing the system the work gets done in.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-15">
+      <div class="slide-inner refs">
+        <p class="eyebrow">15 &middot; References</p>
+        <h2 class="display">Further reading</h2>
+        <p class="lede muted">Background for the ideas named above: the papers and primers where the terms come from.</p>
+        <ul>
+          <li><a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a> <span class="src">Yao et al., 2022 &middot; arxiv.org</span></li>
+          <li><a href="https://arxiv.org/abs/2307.03172">Lost in the Middle: How Language Models Use Long Contexts</a> <span class="src">Liu et al., 2023 &middot; arxiv.org</span></li>
+          <li><a href="https://arxiv.org/abs/2405.15793">SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering</a> <span class="src">Yang et al., 2024 &middot; arxiv.org</span></li>
+          <li><a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a> <span class="src">Anthropic &middot; anthropic.com</span></li>
+          <li><a href="https://agents.md">The AGENTS.md open format</a> <span class="src">agents.md</span></li>
+        </ul>
+        <footer class="note">Prepared December 2026 by Cliff W. Figures marked &ldquo;in my experience&rdquo; reflect the author's own practice, not published benchmarks.</footer>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.rail-list a'));
+    var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+    var topbarActive = document.getElementById('topbar-active');
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var idx = sections.indexOf(entry.target);
+        if (idx === -1) return;
+        links.forEach(function (a) { a.classList.remove('active'); });
+        links[idx].classList.add('active');
+        if (topbarActive) topbarActive.textContent = links[idx].querySelector('.n').textContent + ' · ' + links[idx].querySelector('span:last-child').textContent;
+      });
+    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+
+    sections.forEach(function (s) { if (s) io.observe(s); });
+  })();
+</script>
+
+</body></html>
