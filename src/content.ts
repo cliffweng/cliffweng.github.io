@@ -112,6 +112,20 @@ export const essays: Essay[] = [
     blurb:
       "Stack skills that multiply, change how you are paid, and do the math on enough. A companion talk on careers, mindset, and life goals.",
   },
+  {
+    name: "AI Agents in Enterprise Financial Systems",
+    href: "https://cliffweng.com/writing/ai-agents-in-enterprise-financial-systems/",
+    kind: "Talk · December 2026",
+    blurb:
+      "Where AI agents actually work in enterprise finance, why most pilots quietly fail, and the controls that turn a demo into a system.",
+  },
+  {
+    name: "The Agent Harness",
+    href: "https://cliffweng.com/writing/the-agent-harness/",
+    kind: "Talk · December 2026",
+    blurb:
+      "Engineering with AI agents. Why the model is the least interesting part, and why tools, live evidence, shared memory, and guardrails decide whether an agent does real work.",
+  },
 ];
 
 export const guides: { name: string; href: string }[] = [
