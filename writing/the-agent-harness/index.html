@@ -293,8 +293,10 @@
       <li><a href="#sec-11"><span class="n">11</span><span>Workflows</span></a></li>
       <li><a href="#sec-12"><span class="n">12</span><span>Failure modes</span></a></li>
       <li><a href="#sec-13"><span class="n">13</span><span>What works</span></a></li>
-      <li><a href="#sec-14"><span class="n">14</span><span>Takeaways</span></a></li>
-      <li><a href="#sec-15"><span class="n">15</span><span>References</span></a></li>
+      <li><a href="#sec-14"><span class="n">14</span><span>A day in the harness</span></a></li>
+      <li><a href="#sec-15"><span class="n">15</span><span>Managing the harness</span></a></li>
+      <li><a href="#sec-16"><span class="n">16</span><span>Takeaways</span></a></li>
+      <li><a href="#sec-17"><span class="n">17</span><span>References</span></a></li>
     </ul>
   </nav>
 
@@ -327,6 +329,8 @@
           <li><span class="idx">05</span><span><span class="t">The shared brain</span><span class="d">Memory that carries across sessions, across your own agents, across your team, and across your company.</span></span></li>
           <li><span class="idx">06</span><span><span class="t">Workflows and failure modes</span><span class="d">Plan first, verify against a hard check, and avoid the four ways it goes wrong.</span></span></li>
           <li><span class="idx">07</span><span><span class="t">Where it pays</span><span class="d">What agents are good at, what they aren't, and where to draw the line.</span></span></li>
+          <li><span class="idx">08</span><span><span class="t">A day in the harness</span><span class="d">My daily rhythm, the cost math, and where the human becomes the bottleneck.</span></span></li>
+          <li><span class="idx">09</span><span><span class="t">Managing the harness</span><span class="d">What Andy Grove's <em>High Output Management</em> teaches about running agents.</span></span></li>
         </ol>
       </div>
     </section>
@@ -412,6 +416,7 @@
         </div>
         <h3>The stack I use daily</h3>
         <p class="muted">Each tool fills a specific slot in the loop. The pattern is the point, not the brand names: give the agent eyes on the real system, hands to change it, and a way to check the result.</p>
+        <p><strong>One toolbelt, every agent.</strong> All my agents (Muse, Claude and Claude Code, my Grok bots, and agy) get the same connections, so any of them can pick up any task. A few also have my Gmail and calendar.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Tool</th><th>What it lets the agent do</th><th>Loop step</th><th>Where I use it</th></tr></thead>
@@ -427,7 +432,8 @@
               <tr><td><strong>Supabase</strong></td><td>Manage a hosted Postgres database and backend</td><td>Observe &middot; Act</td><td>Personal projects</td></tr>
               <tr><td><strong>Tailscale</strong></td><td>Reach private machines and services over a secure network</td><td>Observe &middot; Act</td><td>Personal projects</td></tr>
               <tr><td><strong>Modal</strong></td><td>Run compute jobs and scripts in the cloud on demand</td><td>Act &middot; Verify</td><td>Personal projects</td></tr>
-              <tr><td><strong>Gmail &amp; Google Drive</strong></td><td>Find and file documents and correspondence</td><td>Observe &middot; Act</td><td>Personal projects</td></tr>
+              <tr><td><strong>Gmail, Google Calendar &amp; Google Drive</strong></td><td>Find documents, draft and file correspondence, and check the calendar</td><td>Observe &middot; Act</td><td>Personal projects</td></tr>
+              <tr><td><strong>OpenRouter</strong></td><td>Reach many different AI models through one connection</td><td>Act</td><td>Personal projects</td></tr>
             </tbody>
           </table>
         </div>
@@ -522,7 +528,8 @@
           </table>
         </div>
         <h3>How I run it</h3>
-        <p>At work, the shared brain is <strong>Confluence</strong>: specs, runbooks, and decisions live on pages any approved agent can read and update. For personal and independent projects it's <strong>Notion</strong>. My Grok bots, Claude and Claude Code, Muse, and other agents all connect to the same Notion workspace. A decision made in a conversation with one agent is there when a different agent picks up the work later, on a different day. The conversation ends; the context doesn't.</p>
+        <p>My personal agents share a second brain in <strong>Notion</strong>. My work agents use <strong>Confluence</strong> pages and <strong>Jira</strong> as their common source of truth. Both sit on top of the rules layer in the next section: repo-, personal-, team-, and company-level memory and policy files. Muse, Claude and Claude Code, my Grok bots, and agy all connect to the same shared brain, so a decision made with one agent is there when a different agent picks up the work later, on a different day. The conversation ends; the context doesn't.</p>
+        <p><strong>What that looks like on a walk:</strong> I can talk an idea through with Muse or one of my Grok bots, and have it organize my thoughts into a Notion page, draft the emails, or kick off work in a repo. What I do with one agent, every other agent knows.</p>
         <div class="callout"><strong>Why this is the multiplier:</strong> without a shared brain, every agent is a smart new hire on day one, forever. With one, each session starts where the last one stopped, whichever agent ran it.</div>
       </div>
     </section>
@@ -585,6 +592,14 @@
           </div>
         </div>
         <p class="lede muted">&ldquo;Done&rdquo; doesn't mean the agent says it's done. It means the check exits 0.</p>
+        <h3>In practice: agents reviewing agents</h3>
+        <p>At work, code review runs as a loop between two agents: a Claude harness on my AWS workspace, and GitHub Copilot on GitHub.</p>
+        <ol class="agenda">
+          <li><span class="idx">1</span><span><span class="t">Submit</span><span class="d">Claude opens a pull request (PR), a proposed change waiting for review.</span></span></li>
+          <li><span class="idx">2</span><span><span class="t">Review</span><span class="d">Copilot reviews the PR and posts its findings.</span></span></li>
+          <li><span class="idx">3</span><span><span class="t">Respond</span><span class="d">Claude fixes each finding or replies to it, makes the code changes, and runs them through our <code>code-eval-loop</code>.</span></span></li>
+          <li><span class="idx">4</span><span><span class="t">Resume</span><span class="d">Claude pushes the new commits, which restarts the <code>pr-review-loop</code>.</span></span></li>
+        </ol>
       </div>
     </section>
 
@@ -629,7 +644,50 @@
 
     <section class="slide" id="sec-14">
       <div class="slide-inner">
-        <p class="eyebrow">14 &middot; Recap</p>
+        <p class="eyebrow">14 &middot; A day in the harness</p>
+        <h2 class="display">Economics and the human bottleneck</h2>
+        <p class="lede">After 20 years away from production code, this past year I'm back in full stride, and I'm probably the top committer at my company now. It isn't because I type faster. It's because the day is shaped differently.</p>
+        <ol class="agenda">
+          <li><span class="idx">1</span><span><span class="t">Morning</span><span class="d">A &ldquo;meeting&rdquo; with my agents to align on the technical details.</span></span></li>
+          <li><span class="idx">2</span><span><span class="t">During the day</span><span class="d">Mostly answering judgment calls on edge cases nobody anticipated.</span></span></li>
+          <li><span class="idx">3</span><span><span class="t">The rest of the day</span><span class="d">Meeting clients and colleagues, reviewing the AI's debugging findings before they go out, and pressing Send on drafts the agents prepared.</span></span></li>
+        </ol>
+        <div class="stat-row">
+          <div class="stat"><div class="v">~10x</div><div class="k">my output today, on a limited token budget</div></div>
+          <div class="stat"><div class="v">~$2,000/mo</div><div class="k">in tokens, where I estimate I become the bottleneck</div></div>
+          <div class="stat"><div class="v">~25x</div><div class="k">the output I estimate at that point</div></div>
+        </div>
+        <p>These are my own estimates, not benchmarks. I've never led a 25-person team, and now I can run one for about $2,000 a month.</p>
+        <div class="callout risk"><strong>The candid downside:</strong> it's often far easier to brainstorm in detail with my agents than to explain the same thing fully to my team. That's a warning sign, not a feature. The more work the agents do, the more deliberately you have to bring people along, because your team still owns the system when the agents get it wrong.</div>
+        <p class="lede muted">When agents do the typing, the scarce resource is human judgment and attention, starting with your own.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-15">
+      <div class="slide-inner">
+        <p class="eyebrow">15 &middot; Managing the harness</p>
+        <h2 class="display">Run it like a manager: lessons from <em>High Output Management</em></h2>
+        <p class="lede">Andy Grove wrote <em>High Output Management</em> in 1983, drawing on his years at Intel. It's a book about people and production lines, and it turns out to be one of the best manuals for running agents. As Lauren Tan put it recently, you can learn a lot about managing agents by reading it. Five of Grove's ideas map almost one-to-one onto the harness.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Grove's principle</th><th>What it means for an agent harness</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Your output is your organization's output</strong></td><td>Your output is no longer your own keystrokes. It's the throughput of the harness you run: how much checked, working output your agents deliver.</td></tr>
+              <tr><td><strong>Spend time where leverage is highest</strong></td><td>A clear spec, an updated rule or memory file, a new eval, or a reusable workflow improves every future run. Training is the manager's highest-leverage job, and with agents, fixing a rule once improves every run after it (the &ldquo;capture every mistake once&rdquo; habit from &sect;10). Polishing one prompt or hand-fixing one bug without updating the harness is low leverage.</td></tr>
+              <tr><td><strong>Match supervision to task-relevant maturity</strong></td><td>Oversight depends on how reliable the agent is at <em>this specific task</em>, not on how smart it is in general. New or high-risk work gets tight, step-by-step instructions and a check after each step. Well-tested, repeatable loops get a clear goal and a check on the outcome.</td></tr>
+              <tr><td><strong>Find the limiting step, and catch defects at the lowest-value stage</strong></td><td>Generation is rarely the bottleneck. Human judgment, review bandwidth, and slow verification are. Catch problems where they're cheapest to fix: tests, linters, and automated review loops, not production.</td></tr>
+              <tr><td><strong>Management is information, nudging, and decisions</strong></td><td>The daily rhythm from &sect;14: a morning sync to share context, small course corrections during the day, and a human who makes the judgment calls.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><strong>The breakfast factory, plainly:</strong> Grove explained production with a simple breakfast of a boiled egg, buttered toast, and coffee. The egg takes longest, so the whole line is planned around it. That's the limiting step. Problems get caught as early and cheaply as possible, before a bad egg goes in the pot rather than after the plate reaches the customer. For agents, the egg is human review: plan the line around it, and let automated checks catch bad work before it ever reaches a person.</div>
+        <p class="lede muted">Your job is no longer to do the work. It's to raise the output of the system that does it.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sec-16">
+      <div class="slide-inner">
+        <p class="eyebrow">16 &middot; Recap</p>
         <h2 class="display">Takeaways</h2>
         <ol class="agenda">
           <li><span class="idx">1</span><span><span class="t">You rent the model. You own the harness.</span><span class="d">Context, tools, and guardrails decide reliability more than which model you pick.</span></span></li>
@@ -642,9 +700,9 @@
       </div>
     </section>
 
-    <section class="slide" id="sec-15">
+    <section class="slide" id="sec-17">
       <div class="slide-inner refs">
-        <p class="eyebrow">15 &middot; References</p>
+        <p class="eyebrow">17 &middot; References</p>
         <h2 class="display">Further reading</h2>
         <p class="lede muted">Background for the ideas named above: the papers and primers where the terms come from.</p>
         <ul>
@@ -653,6 +711,8 @@
           <li><a href="https://arxiv.org/abs/2405.15793">SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering</a> <span class="src">Yang et al., 2024 &middot; arxiv.org</span></li>
           <li><a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a> <span class="src">Anthropic &middot; anthropic.com</span></li>
           <li><a href="https://agents.md">The AGENTS.md open format</a> <span class="src">agents.md</span></li>
+          <li><a href="https://en.wikipedia.org/wiki/High_Output_Management">Andy Grove, <em>High Output Management</em> (1983)</a> <span class="src">en.wikipedia.org</span></li>
+          <li><a href="https://x.com/poteto/status/2127525487660683349">Lauren Tan (@poteto), &ldquo;you can learn a lot about managing agents by reading High Output Management&rdquo;</a> <span class="src">X &middot; Nov 30, 2026</span></li>
         </ul>
         <footer class="note">Prepared December 2026 by Cliff W. Figures marked &ldquo;in my experience&rdquo; reflect the author's own practice, not published benchmarks.</footer>
       </div>
